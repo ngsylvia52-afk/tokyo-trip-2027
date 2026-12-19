@@ -817,8 +817,8 @@ function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin
 function altList(it,s){
  var out={},self=stripNum(it.title);
  D.itinerary.forEach(function(o){var nr=D.nearby[o.seedKey];if(!nr||!nr.food)return;nr.food.forEach(function(x){var p=PL[x.key];if(!p||p.lat==null)return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1200&&!out[x.name])out[x.name]={n:x.name,m:m,star:x.star}})});
- RECS.forEach(function(r){if(r.t!=='food')return;var m=hav(s.lat,s.lng,r.lat,r.lng);if(m<1500&&r.n!==self)out[r.n]={n:r.n,m:m,rec:1}});
- return Object.keys(out).map(function(k){return out[k]}).filter(function(x){return self.indexOf(x.n.split(/[（( ]/)[0])<0}).sort(function(a,b){return a.m-b.m}).slice(0,6);
+ RECS.forEach(function(r){if(r.t!=='food')return;var m=hav(s.lat,s.lng,r.lat,r.lng);if(m<3000&&r.n!==self)out[r.n]={n:r.n,m:m,rec:1}});
+ return Object.keys(out).map(function(k){return out[k]}).filter(function(x){var h=x.n.split(/[（( ]/)[0];if(self.indexOf(h)>=0)return false;return !D.itinerary.some(function(o){return o.kind!=='food'&&stripNum(o.title).indexOf(h)>=0})}).sort(function(a,b){return a.m-b.m}).slice(0,6);
 }
 function altHTML(it,s){var a=altList(it,s);if(!a.length)return '';
  var o='<div class="alt"><b>🍽 呢區其他揀（行程食物唔啱口味可以轉）</b>';
