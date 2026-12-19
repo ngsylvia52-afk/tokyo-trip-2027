@@ -916,7 +916,9 @@ function addTo(k,d){var e=store.get('extra',{});(e[d]=e[d]||[]);if(e[d].indexOf(
 function rmExtra(d,k){var e=store.get('extra',{});e[d]=(e[d]||[]).filter(function(x){return x!==k});store.set('extra',e);renderPlan()}
 /* ---------- food/buy/play map ---------- */
 var F={t:'all',star:false,area:'',q:''},mm=[];
-function areas(){var c={};D.places.forEach(function(p){if(p.area&&p.type!=='hotel')c[p.area]=(c[p.area]||0)+1});return Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,40).map(function(a){return [a,c[a]]})}
+var AG=[['神田・秋葉原',['神田','秋葉原','岩本町']],['銀座・新橋・築地',['銀座','新橋','汐留','築地','月島']],['東京站・日本橋',['東京站','東京駅','丸の内','丸之內','京橋','日本橋','人形町']],['上野・淺草',['上野','御徒町','淺草','浅草','鶯谷','谷中','押上','本郷','駒込']],['新宿・池袋',['新宿','池袋','大久保','大塚','中野','飯田橋']],['澀谷・原宿・表參道',['澀谷','渋谷','原宿','表參道','青山','代々木','北参道','代官山','恵比寿','中目黑','池尻','三軒茶屋','下北澤','自由之丘','幡ヶ谷']],['六本木・赤坂・麻布',['六本木','赤坂','麻布','芝公園','虎ノ門','三田','高輪','白金台','品川']],['河口湖・富士山',['河口湖','山中湖','下吉田','富士吉田','御殿場','箱根']],['群馬',['群馬']],['橫濱・鎌倉',['橫濱','横浜','鎌倉','江之島','大船','川崎','南町田']],['川越',['川越']],['伊豆・熱海',['伊豆','熱海']]];
+function G(a){a=a||'';for(var i=0;i<AG.length;i++)for(var j=0;j<AG[i][1].length;j++)if(a.indexOf(AG[i][1][j])>=0)return AG[i][0];return '其他'}
+function areas(){var c={};D.places.forEach(function(p){if(p.area&&p.type!=='hotel'){var k=G(p.area);c[k]=(c[k]||0)+1}});return Object.keys(c).sort(function(a,b){return c[b]-c[a]}).map(function(a){return [a,c[a]]})}
 function renderMap(){
  var h='<div class="filters"><input id="q" class="q" placeholder="搜尋名／區／備註" value="'+esc(F.q)+'"><div class="chips s">';
  [['all','全部'],['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩'],['hotel','🏨 住']].forEach(function(t){h+='<button class="chip'+(F.t===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'});
@@ -939,8 +941,8 @@ function recOK(r){
  if(F.t==='food'&&r.t!=='food')return false;
  if(F.t==='buy'&&r.t!=='shop')return false;
  if(F.t==='play'&&r.t!=='spot'&&r.t!=='play')return false;
- if(F.area){var a=D.places.filter(function(p){return p.area===F.area&&p.lat!=null});
-  if(a.length){var la=0,lo=0;a.forEach(function(p){la+=p.lat;lo+=p.lng});la/=a.length;lo/=a.length;if(hav(la,lo,r.lat,r.lng)>2500)return false}}
+ if(F.area){var a=D.places.filter(function(p){return G(p.area)===F.area&&p.lat!=null});
+  if(a.length&&!a.some(function(p){return hav(p.lat,p.lng,r.lat,r.lng)<=2500}))return false}
  var q=F.q.toLowerCase();if(q&&(r.n+' '+r.x).toLowerCase().indexOf(q)<0)return false;return true}
 function recListUpd(){
  var a=RECS.filter(recOK);
@@ -948,7 +950,7 @@ function recListUpd(){
  $('#reclist').innerHTML=a.map(function(r){return '<div class="rc">'+rimg(r)+'<b>★ '+esc(r.n)+'</b> <span class="dim sm">Day '+(r.d+1)+'</span><div class="sm">'+esc(r.x)+'</div><div class="sm"><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a></div></div>'}).join('')+(a.length?'':'<div class="dim sm">呢個篩選冇推薦。</div>')+'<div class="dim sm">資料來自網上搜尋，營業時間／價錢／訂位未核實，出發前再查。</div>';
  if(recLayer&&$('#rchk')&&$('#rchk').checked)toggleRecs(true)}
 function filt(){var q=F.q.toLowerCase();return D.places.filter(function(p){
- if(F.t!=='all'&&p.type!==F.t)return false;if(F.star&&!p.star)return false;if(F.area&&p.area!==F.area)return false;
+ if(F.t!=='all'&&p.type!==F.t)return false;if(F.star&&!p.star)return false;if(F.area&&G(p.area)!==F.area)return false;
  if(q&&(p.name+' '+(p.area||'')+' '+(p.note||'')+' '+(p.tags||'')).toLowerCase().indexOf(q)<0)return false;return true})}
 function lbl(){var z=map.getZoom();mm.forEach(function(m){z>=16?m.openTooltip():m.closeTooltip()})}
 var PMK={};
