@@ -721,6 +721,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .recbox{border:var(--b);border-radius:16px;background:#f3ecff;padding:8px 12px;margin:10px 0}.recbox summary{font-weight:700;cursor:pointer}.rc{padding:8px 0;border-top:1px dashed #c9b6ef}
 .rimg{width:100%;max-height:170px;object-fit:cover;border-radius:12px;border:2px solid #222;display:block;margin-bottom:4px}
 .leaflet-popup-content{min-width:210px}.leaflet-popup-content .rimg{max-height:130px}
+.alt a{display:block;color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid var(--l);font-size:14px}.alt b{display:block;margin-bottom:4px;font-size:14px}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -794,7 +795,9 @@ function dayView(i){
   h+='<div class="btns">';
   if(s)h+='<button class="pill" onclick="focusStop(\''+it.seedKey+'\')">在下面地圖睇</button>';
   if(nr&&(nr.food.length||nr.buy.length||nr.play.length))h+='<button class="pill" onclick="toggleNear(\''+it.seedKey+'\')">🍜 附近食買玩</button>';
+  if(it.kind==='food'&&s){var ah=altHTML(it,s);if(ah)h+='<button class="pill" onclick="toggleAlt(\''+it.seedKey+'\')">🍽 其他揀</button>';}
   h+='<label class="ck"><input type="checkbox" '+(done[it.seedKey]?'checked':'')+' onchange="setDone(\''+it.seedKey+'\',this.checked)"> 已確認</label></div>';
+  h+=(it.kind==='food'&&s?'<div class="near" id="al-'+it.seedKey+'" hidden>'+altHTML(it,s)+'</div>':'');
   h+='<div class="near" id="nr-'+it.seedKey+'" hidden>'+nearHTML(nr)+'</div></div></div>';
   if(s0.next)h+='<div class="leg"><span class="lg">'+legIcon(s0.next)+'</span>'+esc(s0.next)+'</div>';
  });
@@ -809,6 +812,19 @@ function nearHTML(nr){
   o+='<div class="ng"><b>'+g[1]+'</b>';a.forEach(function(x){o+='<a href="'+gm(x.name)+'" target="_blank">'+(x.star?'⭐ ':'')+esc(x.name)+' <span class="dim">'+x.m+'m</span></a>'});o+='</div>'});
  return o||'<span class="dim">附近冇資料</span>';
 }
+
+function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
+function altList(it,s){
+ var out={},self=stripNum(it.title);
+ D.itinerary.forEach(function(o){var nr=D.nearby[o.seedKey];if(!nr||!nr.food)return;nr.food.forEach(function(x){var p=PL[x.key];if(!p||p.lat==null)return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1200&&!out[x.name])out[x.name]={n:x.name,m:m,star:x.star}})});
+ RECS.forEach(function(r){if(r.t!=='food')return;var m=hav(s.lat,s.lng,r.lat,r.lng);if(m<1500&&r.n!==self)out[r.n]={n:r.n,m:m,rec:1}});
+ return Object.keys(out).map(function(k){return out[k]}).filter(function(x){return self.indexOf(x.n.split(/[（( ]/)[0])<0}).sort(function(a,b){return a.m-b.m}).slice(0,6);
+}
+function altHTML(it,s){var a=altList(it,s);if(!a.length)return '';
+ var o='<div class="alt"><b>🍽 呢區其他揀（行程食物唔啱口味可以轉）</b>';
+ a.forEach(function(x){o+='<a target="_blank" href="'+gm(x.n)+'">'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span></a>'});
+ return o+'</div>'}
+function toggleAlt(k){var e=$('#al-'+k);e.hidden=!e.hidden}
 function toggleNear(k){var e=$('#nr-'+k);e.hidden=!e.hidden}
 function setDone(k,v){var d=store.get('done',{});if(v)d[k]=1;else delete d[k];store.set('done',d)}
 function mkBase(id){
@@ -841,7 +857,21 @@ var RECS=[
 {d:4,n:"東京芝とうふ屋うかい",t:"food",lat:35.6576023,lng:139.7451017,x:"豆腐懷石，日式庭園望東京鐵塔，生日晚餐候選之一。要預約，價錢出發前查。"},
 {d:4,n:"增上寺（芝公園）",t:"spot",lat:35.6572377,lng:139.7502047,x:"同東京鐵塔同框拍照位，免費參觀，晚上亦可以行。"},
 {d:4,n:"麻布台Hills",t:"spot",lat:35.6608421,lng:139.7406517,x:"據旅遊資料，大堂可以睇東京鐵塔。營業時間同入場規定出發前核實。"},
-{d:5,n:"鰻魚 伊豆榮 本店（上野）",t:"food",lat:35.7096817,lng:139.7726907,x:"上野老字號鰻魚店，LiveJapan 推介；午餐可以同阿美橫丁一齊排。"}
+{d:5,n:"鰻魚 伊豆榮 本店（上野）",t:"food",lat:35.7096817,lng:139.7726907,x:"上野老字號鰻魚店，LiveJapan 推介；午餐可以同阿美橫丁一齊排。"},
+{d:0,n:"神田まつや（蕎麥麵）",t:"food",lat:35.6961164,lng:139.7687772,x:"1884年創業嘅神田老字號蕎麥麵店，清淡，適合唔想食肉嘅人。營業時間出發前核實。"},
+{d:1,n:"ほうとう不動 河口湖",t:"food",lat:35.522611,lng:138.77399,x:"山梨名物ほうとう（味噌湯厚麵），河口湖有幾間分店，冬天暖胃。"},
+{d:1,n:"久保田一竹美術館",t:"spot",lat:35.5273636,lng:138.759758,x:"和服染色藝術美術館，河口湖北岸，下雨或太凍可以入去。"},
+{d:1,n:"河口湖音樂盒之森",t:"spot",lat:35.522377,lng:138.768691,x:"歐式庭園同音樂盒博物館，適合拍照。冬天開放情況出發前核實。"},
+{d:2,n:"新宿 思い出横丁",t:"food",lat:35.6930689,lng:139.6995016,x:"新宿站西口旁小巷，串燒同居酒屋，夜貓宵夜好地方。"},
+{d:2,n:"新宿 ゴールデン街",t:"food",lat:35.6939905,lng:139.7047001,x:"歌舞伎町旁邊嘅小酒吧街，好多舖有入場費，細舖唔一定歡迎旅客，要睇門口告示。"},
+{d:2,n:"SHIBUYA SKY",t:"spot",lat:35.6582857,lng:139.7022617,x:"澀谷屋頂展望台，日落後睇夜景。需要預約，當日未必有位。"},
+{d:2,n:"代々木公園",t:"spot",lat:35.6714052,lng:139.6951716,x:"原宿旁邊大公園，行累咗可以休息。"},
+{d:3,n:"伊香保ロープウェイ",t:"spot",lat:36.4951112,lng:138.9202152,x:"伊香保溫泉街附近嘅纜車，冬天會否運行要出發前查。"},
+{d:3,n:"伊香保露天風呂（公共浴場）",t:"play",lat:36.4910202,lng:138.9159351,x:"石段街上段嘅公共露天溫泉，想浸溫泉可以考慮，價錢同時間出發前核實。"},
+{d:3,n:"榛名山ロープウェイ",t:"spot",lat:36.4735236,lng:138.8775144,x:"榛名湖旁纜車，山路結冰或下雪時唔好去。"},
+{d:5,n:"上野東照宮",t:"spot",lat:35.715367,lng:139.7706322,x:"上野公園內嘅神社，行公園時順路。"},
+{d:5,n:"二木の菓子（上野）",t:"shop",lat:35.7083752,lng:139.7744702,x:"阿美橫丁嘅零食批發店，買手信方便。"},
+{d:5,n:"ヤマシロヤ（上野玩具店）",t:"shop",lat:35.7113306,lng:139.7753313,x:"上野有名嘅玩具同模型店。"}
 ];
 var RIMG={"河口湖天上山纜車":"https://commons.wikimedia.org/wiki/Special:FilePath/Mt_Kachi_Kachi_Ropeway.jpg?width=700","忍野八海":"https://commons.wikimedia.org/wiki/Special:FilePath/Oshino-Hakkai-Nakaike.jpg?width=700","東急Plaza表參道原宿":"https://commons.wikimedia.org/wiki/Special:FilePath/TOKYU_PLAZA_OMOTESANDO_HARAJUKU.jpg?width=700","伊香保神社（石段街頂）":"https://commons.wikimedia.org/wiki/Special:FilePath/Ikaho_Shrine.JPG?width=700","伊香保玩具人形汽車博物館":"https://commons.wikimedia.org/wiki/Special:FilePath/Ikaho_Toy%2C_Doll_%26_Car_Museum.jpg?width=700","築地場外市場":"https://commons.wikimedia.org/wiki/Special:FilePath/Tsukiji_Outer_Market_2.jpg?width=700","增上寺（芝公園）":"https://commons.wikimedia.org/wiki/Special:FilePath/Zojoji_Temple_from_Tokyo_Tower.jpg?width=700","麻布台Hills":"https://commons.wikimedia.org/wiki/Special:FilePath/Azabudai_Hills_4.jpg?width=700"};
 function rimg(r){var s=RIMG[r.n];return s?'<img loading="lazy" class="rimg" src="'+s+'"><div class="credit">相：<a target="_blank" href="'+credUrl(s)+'">Wikimedia Commons</a></div>':''}
