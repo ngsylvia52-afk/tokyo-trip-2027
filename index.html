@@ -719,6 +719,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;margin:6px 2px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px #bbb}.legend i.gold{background:#fff;border:3px solid #f5b800;box-shadow:none}.legend a{margin-left:auto;color:#555;text-decoration:underline}
 .recbox{border:var(--b);border-radius:16px;background:#f3ecff;padding:8px 12px;margin:10px 0}.recbox summary{font-weight:700;cursor:pointer}.rc{padding:8px 0;border-top:1px dashed #c9b6ef}
+.rimg{width:100%;max-height:170px;object-fit:cover;border-radius:12px;border:2px solid #222;display:block;margin-bottom:4px}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -841,10 +842,12 @@ var RECS=[
 {d:4,n:"麻布台Hills",t:"spot",lat:35.6608421,lng:139.7406517,x:"據旅遊資料，大堂可以睇東京鐵塔。營業時間同入場規定出發前核實。"},
 {d:5,n:"鰻魚 伊豆榮 本店（上野）",t:"food",lat:35.7096817,lng:139.7726907,x:"上野老字號鰻魚店，LiveJapan 推介；午餐可以同阿美橫丁一齊排。"}
 ];
+var RIMG={"河口湖天上山纜車":"https://commons.wikimedia.org/wiki/Special:FilePath/Mt_Kachi_Kachi_Ropeway.jpg?width=700","忍野八海":"https://commons.wikimedia.org/wiki/Special:FilePath/Oshino-Hakkai-Nakaike.jpg?width=700","東急Plaza表參道原宿":"https://commons.wikimedia.org/wiki/Special:FilePath/TOKYU_PLAZA_OMOTESANDO_HARAJUKU.jpg?width=700","伊香保神社（石段街頂）":"https://commons.wikimedia.org/wiki/Special:FilePath/Ikaho_Shrine.JPG?width=700","伊香保玩具人形汽車博物館":"https://commons.wikimedia.org/wiki/Special:FilePath/Ikaho_Toy%2C_Doll_%26_Car_Museum.jpg?width=700","築地場外市場":"https://commons.wikimedia.org/wiki/Special:FilePath/Tsukiji_Outer_Market_2.jpg?width=700","增上寺（芝公園）":"https://commons.wikimedia.org/wiki/Special:FilePath/Zojoji_Temple_from_Tokyo_Tower.jpg?width=700","麻布台Hills":"https://commons.wikimedia.org/wiki/Special:FilePath/Azabudai_Hills_4.jpg?width=700"};
+function rimg(r){var s=RIMG[r.n];return s?'<img loading="lazy" class="rimg" src="'+s+'"><div class="credit">相：<a target="_blank" href="'+credUrl(s)+'">Wikimedia Commons</a></div>':''}
 var recLayer=null;
 function toggleRecs(on){if(recLayer){map.removeLayer(recLayer);recLayer=null}if(!on)return;recLayer=L.layerGroup().addTo(map);
  RECS.filter(function(r){return curRecAll||r.d===curDay}).forEach(function(r){var ic=L.divIcon({className:'',html:'<div class="rstar">★</div>',iconSize:[26,26],iconAnchor:[13,13]});
-  L.marker([r.lat,r.lng],{icon:ic}).bindTooltip(r.n).bindPopup('<b>★ '+r.n+'</b><br>'+r.x+'<br><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a>').addTo(recLayer)})}
+  L.marker([r.lat,r.lng],{icon:ic}).bindTooltip(r.n).bindPopup(rimg(r)+'<b>★ '+r.n+'</b><br>'+r.x+'<br><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a>').addTo(recLayer)})}
 var curRecAll=false;
 function toggleNearMap(on){
  if(nearLayer){map.removeLayer(nearLayer);nearLayer=null}
@@ -862,7 +865,7 @@ function renderMap(){
  [['all','全部'],['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩'],['hotel','🏨 住']].forEach(function(t){h+='<button class="chip'+(F.t===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'});
  h+='<button class="chip'+(F.star?' on':'')+'" id="fs">⭐ 截圖／收藏</button></div><select id="fa"><option value="">全部地區</option>';
  areas().forEach(function(a){h+='<option value="'+esc(a[0])+'"'+(F.area===a[0]?' selected':'')+'>'+esc(a[0])+' ('+a[1]+')</option>'});
- h+='</select><div class="dim sm" id="cnt"></div></div><div class="legend"><span><i style="background:#e8803d"></i>食</span><span><i style="background:#d9488a"></i>買</span><span><i style="background:#2f8f5b"></i>玩</span><span><i style="background:#6b6b6b"></i>住</span><span><i class="gold"></i>⭐ 收藏</span><label><input type="checkbox" id="rchk" checked> <span style="color:#7c3aed">★ Claude 推薦</span></label><a href="#" id="clr">清除篩選</a></div><div id="amap" class="map tall"></div><div class="dim sm c">㩒地圖點／下面卡片睇詳情，可以直接開 Google Maps 導航</div><details open class="recbox"><summary>★ Claude 上網搵嘅推薦（'+RECS.length+' 個，紫色星）</summary>'+RECS.map(function(r){return '<div class="rc"><b>★ '+esc(r.n)+'</b> <span class="dim sm">Day '+(r.d+1)+'</span><div class="sm">'+esc(r.x)+'</div><div class="sm"><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a></div></div>'}).join('')+'<div class="dim sm">資料來自網上搜尋，營業時間／價錢／訂位未核實，出發前再查。</div></details><div id="plist"></div>';
+ h+='</select><div class="dim sm" id="cnt"></div></div><div class="legend"><span><i style="background:#e8803d"></i>食</span><span><i style="background:#d9488a"></i>買</span><span><i style="background:#2f8f5b"></i>玩</span><span><i style="background:#6b6b6b"></i>住</span><span><i class="gold"></i>⭐ 收藏</span><label><input type="checkbox" id="rchk" checked> <span style="color:#7c3aed">★ Claude 推薦</span></label><a href="#" id="clr">清除篩選</a></div><div id="amap" class="map tall"></div><div class="dim sm c">㩒地圖點／下面卡片睇詳情，可以直接開 Google Maps 導航</div><details open class="recbox"><summary>★ Claude 上網搵嘅推薦（'+RECS.length+' 個，紫色星）</summary>'+RECS.map(function(r){return '<div class="rc">'+rimg(r)+'<b>★ '+esc(r.n)+'</b> <span class="dim sm">Day '+(r.d+1)+'</span><div class="sm">'+esc(r.x)+'</div><div class="sm"><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a></div></div>'}).join('')+'<div class="dim sm">資料來自網上搜尋，營業時間／價錢／訂位未核實，出發前再查。</div></details><div id="plist"></div>';
  el.innerHTML=h;
  mkBase('amap');map.setView([35.68,139.76],12);syncOv();
  curRecAll=true;recLayer=null;toggleRecs(true);$('#rchk').onchange=function(){toggleRecs(this.checked)};
