@@ -718,6 +718,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .credit{font-size:10px;color:#999;margin:-4px 0 6px;text-align:right}.credit a{color:#999}
 
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;margin:6px 2px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px #bbb}.legend i.gold{background:#fff;border:3px solid #f5b800;box-shadow:none}.legend a{margin-left:auto;color:#555;text-decoration:underline}
+.recbox{border:var(--b);border-radius:16px;background:#f3ecff;padding:8px 12px;margin:10px 0}.recbox summary{font-weight:700;cursor:pointer}.rc{padding:8px 0;border-top:1px dashed #c9b6ef}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -768,7 +769,7 @@ function renderPlan(){
  var h='<div class="chips">'+D.days.map(function(d,i){return '<button class="chip'+(i===curDay?' on':'')+'" onclick="goDay('+i+')"><i style="background:'+DAYCOL[i]+'"></i>'+d.dayLabel+'</button>'}).join('')+'</div>';
  h+=dayView(curDay);el.innerHTML=h;initDayMap(curDay);
 }
-function goDay(i){curDay=i;nearLayer=null;recLayer=null;go('plan')}
+function goDay(i){curDay=i;curRecAll=false;nearLayer=null;recLayer=null;go('plan')}
 function routeURL(i){
  var pts=[];DAYITEMS[i].forEach(function(it){var s=sc(it);if(s&&it.kind!=='transport')pts.push(s.lat+','+s.lng)});
  if(pts.length<2)return '';var cut=pts.slice(0,11);
@@ -861,9 +862,10 @@ function renderMap(){
  [['all','全部'],['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩'],['hotel','🏨 住']].forEach(function(t){h+='<button class="chip'+(F.t===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'});
  h+='<button class="chip'+(F.star?' on':'')+'" id="fs">⭐ 截圖／收藏</button></div><select id="fa"><option value="">全部地區</option>';
  areas().forEach(function(a){h+='<option value="'+esc(a[0])+'"'+(F.area===a[0]?' selected':'')+'>'+esc(a[0])+' ('+a[1]+')</option>'});
- h+='</select><div class="dim sm" id="cnt"></div></div><div class="legend"><span><i style="background:#e8803d"></i>食</span><span><i style="background:#d9488a"></i>買</span><span><i style="background:#2f8f5b"></i>玩</span><span><i style="background:#6b6b6b"></i>住</span><span><i class="gold"></i>⭐ 收藏</span><a href="#" id="clr">清除篩選</a></div><div id="amap" class="map tall"></div><div class="dim sm c">㩒地圖點／下面卡片睇詳情，可以直接開 Google Maps 導航</div><div id="plist"></div>';
+ h+='</select><div class="dim sm" id="cnt"></div></div><div class="legend"><span><i style="background:#e8803d"></i>食</span><span><i style="background:#d9488a"></i>買</span><span><i style="background:#2f8f5b"></i>玩</span><span><i style="background:#6b6b6b"></i>住</span><span><i class="gold"></i>⭐ 收藏</span><label><input type="checkbox" id="rchk" checked> <span style="color:#7c3aed">★ Claude 推薦</span></label><a href="#" id="clr">清除篩選</a></div><div id="amap" class="map tall"></div><div class="dim sm c">㩒地圖點／下面卡片睇詳情，可以直接開 Google Maps 導航</div><details open class="recbox"><summary>★ Claude 上網搵嘅推薦（'+RECS.length+' 個，紫色星）</summary>'+RECS.map(function(r){return '<div class="rc"><b>★ '+esc(r.n)+'</b> <span class="dim sm">Day '+(r.d+1)+'</span><div class="sm">'+esc(r.x)+'</div><div class="sm"><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a></div></div>'}).join('')+'<div class="dim sm">資料來自網上搜尋，營業時間／價錢／訂位未核實，出發前再查。</div></details><div id="plist"></div>';
  el.innerHTML=h;
  mkBase('amap');map.setView([35.68,139.76],12);syncOv();
+ curRecAll=true;recLayer=null;toggleRecs(true);$('#rchk').onchange=function(){toggleRecs(this.checked)};
  $('#clr').onclick=function(e){e.preventDefault();F.q='';F.t='all';F.star=false;F.area='';renderMap()};
  $('#q').oninput=function(){F.q=this.value;updMap(false)};
  $('#fa').onchange=function(){F.area=this.value;updMap(true)};
