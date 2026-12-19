@@ -708,6 +708,8 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .tb button{flex:1;border:0;background:none;font-size:11px;font-weight:700;color:var(--ink);font-family:inherit}.tb button span{display:flex;width:42px;height:42px;margin:0 auto 2px;align-items:center;justify-content:center;font-size:20px;border:2px solid var(--ink);border-radius:14px;background:var(--c)}
 .tb button.on span{width:50px;height:50px;border-radius:50%;margin-top:-16px;box-shadow:0 0 0 4px #fff1de;font-size:24px}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:18px;z-index:3000;font-size:14px}
+
+.gmap{width:100%;display:block}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -753,7 +755,7 @@ function renderHome(){
 function renderPlan(){
  if(curDay<0)curDay=0;
  var h='<div class="chips">'+D.days.map(function(d,i){return '<button class="chip'+(i===curDay?' on':'')+'" onclick="goDay('+i+')"><i style="background:'+DAYCOL[i]+'"></i>'+d.dayLabel+'</button>'}).join('')+'</div>';
- h+=dayView(curDay);el.innerHTML=h;initDayMap(curDay);
+ h+=dayView(curDay);el.innerHTML=h;dayRoute();
 }
 function goDay(i){curDay=i;nearLayer=null;go('plan')}
 function routeURL(i){
@@ -776,7 +778,7 @@ function dayView(i){
   h+='</div><h3>'+esc(stripNum(it.title))+'</h3><p>'+esc(it.detail)+'</p>';
   if(img)h+='<img class="photo" loading="lazy" src="'+img+'">';
   h+='<div class="btns">';
-  if(s)h+='<button class="pill" onclick="focusStop(\''+it.seedKey+'\')">在下面地圖睇</button>';
+  if(s)h+='<button class="pill" onclick="focusStop(\''+it.seedKey+'\')">喺地圖睇</button>';
   if(nr&&(nr.food.length||nr.buy.length||nr.play.length))h+='<button class="pill" onclick="toggleNear(\''+it.seedKey+'\')">🍜 附近食買玩</button>';
   h+='<label class="ck"><input type="checkbox" '+(done[it.seedKey]?'checked':'')+' onchange="setDone(\''+it.seedKey+'\',this.checked)"> 已確認</label></div>';
   h+='<div class="near" id="nr-'+it.seedKey+'" hidden>'+nearHTML(nr)+'</div></div></div>';
@@ -784,7 +786,7 @@ function dayView(i){
  });
  var ex=(store.get('extra',{})[i]||[]);
  if(ex.length){h+='<h3 class="sec">➕ 我加入嘅</h3>';ex.forEach(function(k){var p=PL[k];if(!p)return;h+='<div class="card"><div class="row"><b>'+esc(p.name)+'</b><button class="pill" onclick="rmExtra('+i+',\''+k+'\')">移除</button></div><p class="dim sm">'+esc(p.area||'')+' · '+esc((p.note||'').slice(0,90))+'</p></div>'});}
- h+='<h3 class="sec">🗺 今日地圖</h3><div class="mapbar"><label><input type="checkbox" onchange="toggleNearMap(this.checked)"> 顯示附近舖頭（小點）</label></div><div id="dmap" class="map"></div><div id="mapwarn"></div><div class="dim sm">街道圖：© OpenStreetMap contributors。冇座標嘅地方只喺清單，唔會畫點。</div>';
+ h+='<h3 class="sec">🗺 今日地圖（Google Maps）</h3><div class="mapbar"><button class="pill" onclick="dayRoute()">今日全部地點</button> <span class="dim sm" id="gmlbl"></span></div><iframe id="dmap" class="map gmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div class="dim sm">撳每個地點嘅「喺地圖睇」就會喺呢度顯示嗰間舖。地圖上 A、B、C… 係今日順序（有座標嘅地點）。</div>';
  return h;
 }
 function nearHTML(nr){
@@ -829,14 +831,14 @@ function renderMap(){
  [['all','全部'],['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩'],['hotel','🏨 住']].forEach(function(t){h+='<button class="chip'+(F.t===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'});
  h+='<button class="chip'+(F.star?' on':'')+'" id="fs">⭐ 截圖／收藏</button></div><select id="fa"><option value="">全部地區</option>';
  areas().forEach(function(a){h+='<option value="'+esc(a[0])+'"'+(F.area===a[0]?' selected':'')+'>'+esc(a[0])+' ('+a[1]+')</option>'});
- h+='</select><div class="dim sm" id="cnt"></div></div><div id="amap" class="map tall"></div><div id="plist"></div>';
+ h+='</select><div class="dim sm" id="cnt"></div></div><iframe id="amap" class="map tall gmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div class="dim sm" id="amlbl">撳下面任何一間「喺地圖睇」，Google Maps 會跳去嗰度。</div><div id="plist"></div>';
  el.innerHTML=h;
- mkBase('amap');map.setView([35.68,139.76],12);syncOv();
+ gq('amap','東京',12);
  $('#q').oninput=function(){F.q=this.value;updMap(false)};
  $('#fa').onchange=function(){F.area=this.value;updMap(true)};
  $('#fs').onclick=function(){F.star=!F.star;this.classList.toggle('on',F.star);updMap(true)};
  document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){F.t=this.dataset.t;document.querySelectorAll('[data-t]').forEach(function(x){x.classList.toggle('on',x===b)});updMap(true)}});
- map.on('zoomend',lbl);updMap(true);
+ updMap(true);
 }
 function filt(){var q=F.q.toLowerCase();return D.places.filter(function(p){
  if(F.t!=='all'&&p.type!==F.t)return false;if(F.star&&!p.star)return false;if(F.area&&p.area!==F.area)return false;
@@ -844,23 +846,15 @@ function filt(){var q=F.q.toLowerCase();return D.places.filter(function(p){
 function lbl(){var z=map.getZoom();mm.forEach(function(m){z>=16?m.openTooltip():m.closeTooltip()})}
 var PMK={};
 function updMap(fit){
- mm.forEach(function(m){map.removeLayer(m)});mm=[];PMK={};
- var L0=filt(),pts=[];
- L0.forEach(function(p){if(p.lat==null)return;var t=TYP[p.type]||TYP.play;
-  var m=L.circleMarker([p.lat,p.lng],{radius:p.star?9:7,color:p.star?'#f5b800':'#fff',weight:p.star?3:2,fillColor:t[2],fillOpacity:.95}).addTo(map);
-  m.bindTooltip(p.name.split(/[（(]/)[0],{permanent:true,direction:'right',className:'lbl',offset:[6,0]});
-  m.bindPopup(function(){var o='<b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b><br>'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'<br><span class="sm">'+esc((p.note||'').slice(0,110))+'</span><br><a target="_blank" href="'+gm(p.name)+'">Google Maps</a> · 加入 <select id="pd">'+D.days.map(function(d,i){return '<option value="'+i+'">'+d.dayLabel+'</option>'}).join('')+'</select> <button onclick="addTo(\''+p.seedKey+'\',+document.getElementById(\'pd\').value)">加入</button>';return o});
-  mm.push(m);PMK[p.seedKey]=m;pts.push([p.lat,p.lng])});
- lbl();
- if(fit&&pts.length)map.fitBounds(pts,{padding:[25,25],maxZoom:16});syncOv();
- var nc=L0.filter(function(p){return p.lat==null}).length;
- $('#cnt').textContent=L0.length+' 個結果，地圖有 '+pts.length+' 個'+(nc?'，'+nc+' 個冇座標（只喺清單）':'');
+ var L0=filt(),pts=L0.filter(function(p){return p.lat!=null});
+ if(fit&&F.area)gq('amap',F.area+' 東京',15);
+ var nc=L0.length-pts.length;$('#cnt').textContent=L0.length+' 個結果'+(nc?'，'+nc+' 個冇座標':'');
  var h='';L0.slice(0,80).forEach(function(p){var t=TYP[p.type]||TYP.play,img=ph(p.seedKey);
-  h+='<div class="pc">'+(img?'<img loading="lazy" src="'+img+'">':'<div class="noimg">'+t[0]+'</div>')+'<div class="pb"><div><b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b></div><div class="dim sm">'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'</div><div class="sm clamp">'+esc(p.note||'')+'</div><div class="btns">'+(p.lat!=null?'<button onclick="showP(\''+p.seedKey+'\')">地圖睇</button>':'<span class="dim sm">冇座標</span>')+'<a target="_blank" href="'+gm(p.name)+'">搜尋</a></div></div></div>'});
+  h+='<div class="pc">'+(img?'<img loading="lazy" src="'+img+'">':'<div class="noimg">'+t[0]+'</div>')+'<div class="pb"><div><b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b></div><div class="dim sm">'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'</div><div class="sm clamp">'+esc(p.note||'')+'</div><div class="btns"><button class="pill" onclick="showP(\''+p.seedKey+'\')">喺地圖睇</button><a class="pill" target="_blank" href="'+gm(p.name)+'">開 Google Maps</a><select class="pill" onchange="if(this.value!==\'\'){addTo(\''+p.seedKey+'\',+this.value);this.value=\'\'}"><option value="">加入…</option>'+D.days.map(function(d,i){return '<option value="'+i+'">'+d.dayLabel+'</option>'}).join('')+'</select></div></div></div>'});
  if(L0.length>80)h+='<div class="dim sm c">只顯示頭80個，用上面篩選縮窄</div>';
  $('#plist').innerHTML=h;
 }
-function showP(k){var m=PMK[k];if(!m)return;$('#amap').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){map.setView(m.getLatLng(),17);m.openPopup()},350)}
+function showP(k){var p=PL[k];if(!p)return;if(p.lat!=null)gq('amap',p.lat+','+p.lng,17);else gq('amap',p.name+' '+(p.area||''),16);$('#amlbl').textContent='而家顯示：'+p.name;$('#amap').scrollIntoView({behavior:'smooth',block:'start'})}
 /* ---------- list ---------- */
 function renderList(){
  var done=store.get('done',{}),h='<h2>📝 待辦</h2>';
@@ -882,11 +876,21 @@ function renderInfo(){
  el.innerHTML=h;
 }
 /* ---------- tabs ---------- */
-function go(t){tab=t;if(map){map.remove();map=null}
+function go(t){tab=t;
  document.querySelectorAll('.tb button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
  ({home:renderHome,plan:renderPlan,map:renderMap,list:renderList,info:renderInfo})[t]();window.scrollTo(0,0)}
 document.querySelectorAll('.tb button').forEach(function(b){b.onclick=function(){go(this.dataset.tab)}});
 var hh=location.hash;if(/^#d\d$/.test(hh)){curDay=+hh[2]-1;go('plan')}else if(hh==='#map')go('map');else go('home');
 
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+
+function gq(id,q,z){var f=document.getElementById(id);if(f)f.src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z='+(z||16)+'&hl=zh-TW&output=embed'}
+function dayRoute(){var pts=[];DAYITEMS[curDay].forEach(function(it){var s=sc(it);if(s&&it.kind!=='transport')pts.push(s.lat+','+s.lng)});
+ var f=document.getElementById('dmap');if(!f)return;var l=document.getElementById('gmlbl');if(l)l.textContent='';
+ if(pts.length<2){if(pts.length)gq('dmap',pts[0],15);else gq('dmap','東京',11);return}
+ pts=pts.slice(0,10);var fl=(curDay===1||curDay===3)?'d':'w';
+ f.src='https://maps.google.com/maps?saddr='+pts[0]+'&daddr='+pts.slice(1).join('+to:')+'&dirflg='+fl+'&hl=zh-TW&output=embed'}
+function focusStop(k){var it=null;DAYITEMS[curDay].forEach(function(x){if(x.seedKey===k)it=x});var s=D.stops[k];if(!s||s.lat==null)return;
+ gq('dmap',s.lat+','+s.lng,17);var l=document.getElementById('gmlbl');if(l&&it)l.textContent='而家顯示：'+stripNum(it.title).split(/[（(]/)[0];
+ document.getElementById('dmap').scrollIntoView({behavior:'smooth',block:'center'})}
 </script></body></html>
