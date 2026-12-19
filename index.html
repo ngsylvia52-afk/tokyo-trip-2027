@@ -724,6 +724,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .alt a{display:block;color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid var(--l);font-size:14px}.alt b{display:block;margin-bottom:4px;font-size:14px}
 .shc{display:flex;gap:10px;align-items:center;border-top:1px solid var(--l);padding:8px 0}.shc input{width:18px;height:18px;accent-color:var(--ink);flex:none}.shc img,.shc .noimg{width:68px;height:68px;object-fit:cover;border-radius:12px;flex:none;background:#f3ece0;display:flex;align-items:center;justify-content:center;font-size:26px}details.card>summary{cursor:pointer;list-style:none;padding:2px 0}
 a.th{display:flex!important;gap:10px;align-items:center}a.th img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.noimg2{width:56px;height:56px;border-radius:10px;background:#efe3cf;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -849,7 +850,7 @@ function altHTML(it,s){var a=altList(it,s);
  var o='<div class="alt"><b>🍽 呢區其他揀（行程食物唔啱口味可以轉）</b>';
  a.forEach(function(x){var p=x.k&&PL[x.k],im=p?pph(p):(x.rec?RIMG[x.n]:'');o+='<a class="th" target="_blank" href="'+gm(x.n)+'">'+(im?'<img loading="lazy" src="'+im+'">':'')+'<span>'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span></span></a>'});
  var tb=TABE.filter(function(t){return hav(s.lat,s.lng,t.c[0],t.c[1])<(t.r||3000)});
- if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'">'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'</a>'})}
+ if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a class="th" target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'"><div class="noimg2">📷</div><span>'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'<br><span class="dim sm">㩒落去喺 Google Maps 睇相</span></span></a>'})}
  o+='<a target="_blank" style="margin-top:8px" href="https://www.google.com/maps/search/restaurants/@'+s.lat+','+s.lng+',16z">📍 用 Google Maps 睇附近所有餐廳（有相、評分）</a>';
  return o+'</div>'}
 function toggleAlt(k){var e=$('#al-'+k);e.hidden=!e.hidden}
