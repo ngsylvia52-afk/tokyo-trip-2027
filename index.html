@@ -727,6 +727,7 @@ a.th{display:flex!important;gap:10px;align-items:center}a.th img{width:56px;heig
 .noimg2{width:56px;height:56px;border-radius:10px;background:#efe3cf;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 .bk{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px;margin:2px 0}.bkr{background:#fde0e0;color:#a02020}.bky{background:#fff1c9;color:#8a6200}.bkw{background:#dff3e2;color:#1f6a35}.bku{background:#eee;color:#666}details.card>summary::after{content:"▾";float:right;font-size:18px}details.card[open]>summary::after{content:"▴"}details.card>summary{font-weight:700}
 .ir{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--l)}.ir>span:first-child{flex:none;font-weight:700;min-width:36px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tgrid a{display:block;text-align:center;padding:9px 4px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -1027,7 +1028,9 @@ function renderInfo(){
   h+='<div class="card" style="background:#fff1c9"><b>❄️ 冬天提醒</b><div class="sm" style="margin-top:6px">2 月榛名山可能結冰，後驅跑車冇雪胎好危險；路況差就唔好上山。</div></div>';
  }else if(infoTab==='eat'){
   h+='<details class="card" open><summary>🥩 燒肉排名（'+D.yakiniku.length+'）</summary><ol class="sm">'+D.yakiniku.map(function(y){return '<li style="margin:6px 0"><b>'+esc(y.name)+'</b> · '+esc(y.area)+'<br><span class="dim">'+esc(y.note)+'</span></li>'}).join('')+'</ol></details>';
-  h+='<details class="card"><summary>🏅 Tabelog 分類連結</summary><div class="sm">'+D.tabelogLinks.map(function(t){return '<a class="tl2" target="_blank" href="'+esc(t.url)+'">'+(t.priority?'⭐ ':'')+esc(t.label)+'</a>'}).join('')+'</div></details>';
+  var TG=[['🍣 日式',['壽司','天婦羅','鰻魚','日本料理','壽喜燒／涮涮鍋','食堂']],['🍜 麵・飯',['拉麵','蕎麥麵','烏龍麵','咖哩','煎餃','大阪燒']],['🥩 肉',['燒肉','焼き鳥','豬排','雞肉料理','牛排／鐵板燒']],['🍝 西式',['法式料理','義式料理','西班牙料理','洋食','披薩','漢堡','創意料理','亞洲異國料理','中菜']],['☕ 咖啡・甜品',['喫茶店','咖啡','麵包','甜點','冰淇淋','和菓子']],['🍶 酒',['居酒屋','立飲','酒吧']]];
+  var TM={};D.tabelogLinks.forEach(function(t){TM[t.label]=t});
+  h+='<div class="card"><b>🗺 我儲嘅餐廳清單（Google Maps，按料理）</b><div class="dim sm" style="margin:4px 0 8px">㩒一個類別，會喺 Google Maps 開返你儲咗嗰批店（有相、評分、營業時間）。⭐ = 重點</div>'+TG.map(function(g){return '<div class="sm" style="margin:10px 0 4px"><b>'+g[0]+'</b></div><div class="tgrid">'+g[1].filter(function(l){return TM[l]}).map(function(l){var t=TM[l];return '<a target="_blank" href="'+esc(t.url)+'">'+(t.priority?'⭐ ':'')+esc(l)+'</a>'}).join('')+'</div>'}).join('')+'</div>';
  }else if(infoTab==='idea'){
   h+='<div class="dim sm" style="margin:4px 2px">行程以外嘅備選（'+D.routeIdeas.length+' 個），㩒開睇</div>'+D.routeIdeas.map(function(r){return '<details class="card"><summary><b>'+esc(r.title)+'</b>'+(r.tag?' <span class="dim sm">'+esc(r.tag)+'</span>':'')+'</summary><p class="sm">'+esc(r.detail)+'</p></details>'}).join('');
  }else{
