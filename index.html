@@ -716,6 +716,8 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .rstar{width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 4px #0006}
 
 .credit{font-size:10px;color:#999;margin:-4px 0 6px;text-align:right}.credit a{color:#999}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;margin:6px 2px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px #bbb}.legend i.gold{background:#fff;border:3px solid #f5b800;box-shadow:none}.legend a{margin-left:auto;color:#555;text-decoration:underline}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -859,9 +861,10 @@ function renderMap(){
  [['all','全部'],['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩'],['hotel','🏨 住']].forEach(function(t){h+='<button class="chip'+(F.t===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'});
  h+='<button class="chip'+(F.star?' on':'')+'" id="fs">⭐ 截圖／收藏</button></div><select id="fa"><option value="">全部地區</option>';
  areas().forEach(function(a){h+='<option value="'+esc(a[0])+'"'+(F.area===a[0]?' selected':'')+'>'+esc(a[0])+' ('+a[1]+')</option>'});
- h+='</select><div class="dim sm" id="cnt"></div></div><div id="amap" class="map tall"></div><div id="plist"></div>';
+ h+='</select><div class="dim sm" id="cnt"></div></div><div class="legend"><span><i style="background:#e8803d"></i>食</span><span><i style="background:#d9488a"></i>買</span><span><i style="background:#2f8f5b"></i>玩</span><span><i style="background:#6b6b6b"></i>住</span><span><i class="gold"></i>⭐ 收藏</span><a href="#" id="clr">清除篩選</a></div><div id="amap" class="map tall"></div><div class="dim sm c">㩒地圖點／下面卡片睇詳情，可以直接開 Google Maps 導航</div><div id="plist"></div>';
  el.innerHTML=h;
  mkBase('amap');map.setView([35.68,139.76],12);syncOv();
+ $('#clr').onclick=function(e){e.preventDefault();F.q='';F.t='all';F.star=false;F.area='';renderMap()};
  $('#q').oninput=function(){F.q=this.value;updMap(false)};
  $('#fa').onchange=function(){F.area=this.value;updMap(true)};
  $('#fs').onclick=function(){F.star=!F.star;this.classList.toggle('on',F.star);updMap(true)};
