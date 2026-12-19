@@ -712,6 +712,10 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .gmap{width:100%;display:block}
 
 .ph0{display:flex;align-items:center;justify-content:center;gap:10px;height:90px;font-size:38px;border:2px dashed currentColor;border-radius:14px}.ph0 span{font-size:14px;font-weight:600}
+
+.rstar{width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 4px #0006}
+
+.credit{font-size:10px;color:#999;margin:-4px 0 6px;text-align:right}.credit a{color:#999}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -727,6 +731,7 @@ function syncOv(){if(!map)return;var b=map.getBounds().pad(0.3),z=map.getZoom();
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var EXTRA={"d4-ikaho":"https://commons.wikimedia.org/wiki/Special:FilePath/Ikaho_Onsen_Stone_Steps.jpg?width=800","d3-laforet":"https://commons.wikimedia.org/wiki/Special:FilePath/Laforet_Harajuku_2024_%282%29.jpg?width=800","d3-takeshita":"https://commons.wikimedia.org/wiki/Special:FilePath/Takeshita_Street.jpg?width=800","d2-lunch":"https://commons.wikimedia.org/wiki/Special:FilePath/Houtou.jpg?width=800","d2-lawson":"https://commons.wikimedia.org/wiki/Special:FilePath/That_famous_Lawson_and_Mount_Fuji_in_Kawaguchiko_%2854244854384%29.jpg?width=800","d1-yodobashi":"https://commons.wikimedia.org/wiki/Special:FilePath/Yodobashi-Akiba_2015.JPG?width=800","d1-mandarake":"https://commons.wikimedia.org/wiki/Special:FilePath/Mandarake_Complex%2C_Akihabara.jpg?width=800","d1-animate":"https://commons.wikimedia.org/wiki/Special:FilePath/Animate_Akihabara_%2853443771814%29.jpg?width=800","d1-superpotato":"https://commons.wikimedia.org/wiki/Special:FilePath/Akihabara_-_Super_Potato_Retro_Game_Shop.jpg?width=800","d5-sunshine":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Sunshine_60_Observatory_%40_Sunshine_Building_%40_Ikebukuro_%2811547419543%29.jpg/960px-Sunshine_60_Observatory_%40_Sunshine_Building_%40_Ikebukuro_%2811547419543%29.jpg","d4-route33":"https://upload.wikimedia.org/wikipedia/commons/e/e4/Haruna-san.JPG","d4-haruna-lake":"https://upload.wikimedia.org/wikipedia/commons/e/e4/Haruna-san.JPG","d2-chureito": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Chuurei-tou_Fujiyoshida_17025277650_c59733d6ba_o.jpg/960px-Chuurei-tou_Fujiyoshida_17025277650_c59733d6ba_o.jpg", "d2-oishi": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/KawaguchiKo.jpg/960px-KawaguchiKo.jpg", "d2-yamanaka": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Mount_Fuji_and_Lake_Yamanaka.JPG/960px-Mount_Fuji_and_Lake_Yamanaka.JPG", "d3-meiji": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Meiji_Jingu_2023-3.jpg/960px-Meiji_Jingu_2023-3.jpg", "d3-omotesando": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Omotesando_Tokyo_spring_2012.JPG/960px-Omotesando_Tokyo_spring_2012.JPG", "d1-radiokaikan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sotokanda%2C_Akihabara_Electric_Town_at_night_20231114.png/960px-Sotokanda%2C_Akihabara_Electric_Town_at_night_20231114.png", "d4-haruna-shrine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Haruna_Honden.JPG/960px-Haruna_Honden.JPG", "d5-ginza-six": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Ginza-WAKO_at_night.jpg/960px-Ginza-WAKO_at_night.jpg", "d5-tower": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tokyo_Tower_2023.jpg/960px-Tokyo_Tower_2023.jpg", "d6-ueno-park": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Ueno_park.jpg/960px-Ueno_park.jpg", "d6-ameyoko": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Ueno_20241210_133139.jpg/960px-Ueno_20241210_133139.jpg"};
+function credUrl(u){var m=u.match(/FilePath\/([^?]+)/)||u.match(/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^\/]+)\//)||u.match(/commons\/[0-9a-f]\/[0-9a-f]{2}\/([^?]+)/);return m?'https://commons.wikimedia.org/wiki/File:'+m[1]:'https://commons.wikimedia.org'}
 function pimg(it){var s0=D.stops[it.seedKey]||{};if(EXTRA[it.seedKey])return EXTRA[it.seedKey];if(s0.photoKey==='mustgo-tokyo-ichibangai')return '';return ph(s0.photoKey)}
 function ph(k){return k&&PH[k]?'photos/'+PH[k]:''}
 function gm(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
@@ -761,7 +766,7 @@ function renderPlan(){
  var h='<div class="chips">'+D.days.map(function(d,i){return '<button class="chip'+(i===curDay?' on':'')+'" onclick="goDay('+i+')"><i style="background:'+DAYCOL[i]+'"></i>'+d.dayLabel+'</button>'}).join('')+'</div>';
  h+=dayView(curDay);el.innerHTML=h;initDayMap(curDay);
 }
-function goDay(i){curDay=i;nearLayer=null;go('plan')}
+function goDay(i){curDay=i;nearLayer=null;recLayer=null;go('plan')}
 function routeURL(i){
  var pts=[];DAYITEMS[i].forEach(function(it){var s=sc(it);if(s&&it.kind!=='transport')pts.push(s.lat+','+s.lng)});
  if(pts.length<2)return '';var cut=pts.slice(0,11);
@@ -780,7 +785,7 @@ function dayView(i){
   if(s)h+='<a class="pill sm2" target="_blank" href="'+gdir(s.lat,s.lng)+'">📍 導航</a>';
   else if(it.kind!=='transport'&&it.kind!=='flight'&&it.kind!=='hotel')h+='<a class="pill sm2" target="_blank" href="'+gm(stripNum(it.title).split(/[（(]/)[0])+'">📍 地圖</a>';
   h+='</div><h3>'+esc(stripNum(it.title))+'</h3><p>'+esc(it.detail)+'</p>';
-  if(img)h+='<img class="photo" loading="lazy" src="'+img+'">';else if(it.kind!=='transport'&&it.kind!=='flight')h+='<div class="photo ph0" style="background:'+kd[2]+'22;color:'+kd[2]+'">'+kd[0]+'<span>暫時冇相</span></div>';
+  if(img)h+='<img class="photo" loading="lazy" src="'+img+'">'+(/wikimedia\.org/.test(img)?'<div class="credit">相：<a target="_blank" href="'+credUrl(img)+'">Wikimedia Commons</a></div>':'');
   h+='<div class="btns">';
   if(s)h+='<button class="pill" onclick="focusStop(\''+it.seedKey+'\')">在下面地圖睇</button>';
   if(nr&&(nr.food.length||nr.buy.length||nr.play.length))h+='<button class="pill" onclick="toggleNear(\''+it.seedKey+'\')">🍜 附近食買玩</button>';
@@ -790,7 +795,7 @@ function dayView(i){
  });
  var ex=(store.get('extra',{})[i]||[]);
  if(ex.length){h+='<h3 class="sec">➕ 我加入嘅</h3>';ex.forEach(function(k){var p=PL[k];if(!p)return;h+='<div class="card"><div class="row"><b>'+esc(p.name)+'</b><button class="pill" onclick="rmExtra('+i+',\''+k+'\')">移除</button></div><p class="dim sm">'+esc(p.area||'')+' · '+esc((p.note||'').slice(0,90))+'</p></div>'});}
- h+='<h3 class="sec">🗺 今日地圖</h3><div class="mapbar"><label><input type="checkbox" onchange="toggleNearMap(this.checked)"> 顯示附近舖頭（小點）</label></div><div id="dmap" class="map"></div><div id="mapwarn"></div><div class="dim sm">街道圖：© OpenStreetMap contributors；部分景點相片：Wikimedia Commons（免費授權）。冇座標嘅地方只喺清單，唔會畫點。</div>';
+ h+='<h3 class="sec">🗺 今日地圖</h3><div class="mapbar"><label><input type="checkbox" onchange="toggleNearMap(this.checked)"> 附近舖頭（小點）</label> <label><input type="checkbox" onchange="toggleRecs(this.checked)"> ★ Claude 推薦（紫色星）</label></div><div id="dmap" class="map"></div><div id="mapwarn"></div><div class="dim sm">街道圖：© OpenStreetMap contributors；部分景點相片：Wikimedia Commons（免費授權）。冇座標嘅地方只喺清單，唔會畫點。</div>';
  return h;
 }
 function nearHTML(nr){
@@ -819,6 +824,25 @@ function initDayMap(i){
  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:16});else map.setView([35.69,139.77],11);syncOv();
 }
 function focusStop(k){var m=mk[k];if(!m)return;$('#dmap').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){map.setView(m.getLatLng(),17);m.openPopup()},350)}
+var RECS=[
+{d:0,n:"越後屋平次（秋葉原）",t:"food",lat:35.6988612,lng:139.7745238,x:"秋葉原站一分鐘，乾魚居酒屋，Tabelog 3.47。週日同假期休息，營業時間出發前核實。"},
+{d:1,n:"河口湖天上山纜車",t:"spot",lat:35.50378,lng:138.7744071,x:"上山睇河口湖同富士山全景，冬天空氣清最啱。遇強風或結冰要睇營運狀況。"},
+{d:1,n:"忍野八海",t:"spot",lat:35.4602407,lng:138.8327032,x:"富士山融雪湧泉池群，包車可以順路。同日行程已好滿，時間夠先去。"},
+{d:2,n:"東急Plaza表參道原宿",t:"shop",lat:35.6683054,lng:139.7046937,x:"原宿表參道口，鏡面入口幾好打卡，入面有多間商店同餐廳。"},
+{d:2,n:"一蘭 原宿",t:"food",lat:35.6679219,lng:139.7052087,x:"一個人隔間式吃豚骨拉麵，夜貓適合食宵夜；營業時間出發前核實。"},
+{d:3,n:"伊香保神社（石段街頂）",t:"spot",lat:36.4959531,lng:138.9158811,x:"行完石段街最頂就係，順路參拜。冬天石級可能結冰，著防滑鞋。"},
+{d:3,n:"伊香保玩具人形汽車博物館",t:"spot",lat:36.4635812,lng:138.9695057,x:"Trip.com 見到有收錄，汽車迷可以考慮。位置為地圖資料，出發前再核實。"},
+{d:4,n:"築地場外市場",t:"food",lat:35.6653884,lng:139.7704732,x:"早上先去食海鮮同玉子燒；夜貓如果起唔到身就跳過，好多舖午後收。"},
+{d:4,n:"東京芝とうふ屋うかい",t:"food",lat:35.6576023,lng:139.7451017,x:"豆腐懷石，日式庭園望東京鐵塔，生日晚餐候選之一。要預約，價錢出發前查。"},
+{d:4,n:"增上寺（芝公園）",t:"spot",lat:35.6572377,lng:139.7502047,x:"同東京鐵塔同框拍照位，免費參觀，晚上亦可以行。"},
+{d:4,n:"麻布台Hills",t:"spot",lat:35.6608421,lng:139.7406517,x:"據旅遊資料，大堂可以睇東京鐵塔。營業時間同入場規定出發前核實。"},
+{d:5,n:"鰻魚 伊豆榮 本店（上野）",t:"food",lat:35.7096817,lng:139.7726907,x:"上野老字號鰻魚店，LiveJapan 推介；午餐可以同阿美橫丁一齊排。"}
+];
+var recLayer=null;
+function toggleRecs(on){if(recLayer){map.removeLayer(recLayer);recLayer=null}if(!on)return;recLayer=L.layerGroup().addTo(map);
+ RECS.filter(function(r){return curRecAll||r.d===curDay}).forEach(function(r){var ic=L.divIcon({className:'',html:'<div class="rstar">★</div>',iconSize:[26,26],iconAnchor:[13,13]});
+  L.marker([r.lat,r.lng],{icon:ic}).bindTooltip(r.n).bindPopup('<b>★ '+r.n+'</b><br>'+r.x+'<br><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a>').addTo(recLayer)})}
+var curRecAll=false;
 function toggleNearMap(on){
  if(nearLayer){map.removeLayer(nearLayer);nearLayer=null}
  if(!on)return;nearLayer=L.layerGroup().addTo(map);var seen={};
