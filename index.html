@@ -725,6 +725,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .shc{display:flex;gap:10px;align-items:center;border-top:1px solid var(--l);padding:8px 0}.shc input{width:18px;height:18px;accent-color:var(--ink);flex:none}.shc img,.shc .noimg{width:68px;height:68px;object-fit:cover;border-radius:12px;flex:none;background:#f3ece0;display:flex;align-items:center;justify-content:center;font-size:26px}details.card>summary{cursor:pointer;list-style:none;padding:2px 0}
 a.th{display:flex!important;gap:10px;align-items:center}a.th img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
 .noimg2{width:56px;height:56px;border-radius:10px;background:#efe3cf;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.bk{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px;margin:2px 0}.bkr{background:#fde0e0;color:#a02020}.bky{background:#fff1c9;color:#8a6200}.bkw{background:#dff3e2;color:#1f6a35}.bku{background:#eee;color:#666}details.card>summary::after{content:"▾";float:right;font-size:18px}details.card[open]>summary::after{content:"▴"}details.card>summary{font-weight:700}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -793,7 +794,7 @@ function dayView(i){
   h+='<div class="meta"><span class="n" style="background:'+kd[2]+'">'+(k+1)+'</span><span class="kd">'+kd[0]+' '+kd[1]+'</span>';
   if(s)h+='<a class="pill sm2" target="_blank" href="'+gdir(s.lat,s.lng)+'">📍 導航</a>';
   else if(it.kind!=='transport'&&it.kind!=='flight'&&it.kind!=='hotel')h+='<a class="pill sm2" target="_blank" href="'+gm(stripNum(it.title).split(/[（(]/)[0])+'">📍 地圖</a>';
-  h+='</div><h3>'+esc(stripNum(it.title))+'</h3><p>'+esc(it.detail)+'</p>';
+  h+='</div><h3>'+esc(stripNum(it.title))+'</h3>'+(it.kind==='food'?'<div>'+bkB(stripNum(it.title))+'</div>':'')+'<p>'+esc(it.detail)+'</p>';
   if(img)h+='<img class="photo" loading="lazy" src="'+img+'">'+(/wikimedia\.org/.test(img)?'<div class="credit">相：<a target="_blank" href="'+credUrl(img)+'">Wikimedia Commons</a></div>':'');
   h+='<div class="btns">';
   if(s)h+='<button class="pill" onclick="focusStop(\''+it.seedKey+'\')">在下面地圖睇</button>';
@@ -812,7 +813,7 @@ function dayView(i){
 function nearHTML(nr){
  if(!nr)return '';var o='';
  [['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩']].forEach(function(g){var a=nr[g[0]];if(!a||!a.length)return;
-  o+='<div class="ng"><b>'+g[1]+'</b>';a.forEach(function(x){var p=PL[x.key],im=p?pph(p):'';o+='<a class="th" href="'+gm(x.name)+'" target="_blank">'+(im?'<img loading="lazy" src="'+im+'">':'')+'<span>'+(x.star?'⭐ ':'')+esc(x.name)+' <span class="dim">'+x.m+'m</span></span></a>'});o+='</div>'});
+  o+='<div class="ng"><b>'+g[1]+'</b>';a.forEach(function(x){var p=PL[x.key],im=p?pph(p):'';o+='<a class="th" href="'+gm(x.name)+'" target="_blank">'+(im?'<img loading="lazy" src="'+im+'">':'')+'<span>'+(x.star?'⭐ ':'')+esc(x.name)+' <span class="dim">'+x.m+'m</span>'+(g[0]==='food'?'<br>'+bkB(x.name):'')+'</span></a>'});o+='</div>'});
  return o||'<span class="dim">附近冇資料</span>';
 }
 
@@ -839,6 +840,12 @@ var TABE=[
 {c:[36.4915,138.9157],r:9000,n:"大澤屋 第一店舗（水沢うどん）",s:""}
 ];
 function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
+
+var BKW=/一蘭|六厘舎|麺みつヰ|勝本|ブラジル|カヤバ|Centre The|Beaver|Bakery bank|ペリカン|丸五|鴨to葱|まつや|思い出横丁|ゴールデン街|築地場外|天下寿司|大澤屋|田丸屋|松島屋|清水屋|ほうとう|SPONTINI|FUJISAN|BRULEE|BONGEN|まる勝|Tricolore|ambre|近江屋|Cassel|文華|Echir|まんじゅう|Namakuri|吉田うどん|ほうとう|Kanda|神田まつや/;
+var BKR=/Lien|MAJESTIC|Fish Bank|うかい|Peter Luger|Ducasse|Esquisse|Ryuzu|La Gloire|NéMo|Nemo|L'ARGENT|La Paix|Esterre|おのでら|Onodera|Fujimon|Hills House|うしごろ|かつかみ|天壇|山科|臼杵|中俣|おみ乃|Bird Land|やっちゃん|菊乃井|Yoshikawa|よしかわ|鮨|壽司|寿司|Sushi|SUSHI|ステーキ|Beige|生日/;
+var BKY=/今半|日山|ちんや|鶯谷園|ジャンボ|本とさや|伊勢廣|鳥恵|岸田屋|長生庵|サカキ|Aroma|Antica|ASO|かつ好|檍|はせ川|はっこく|四十八漁場|木曾路|牛の達人|Shabu|ごまいち|塚田|FARO|KINO|太月|THE CARNE|LATURE|ANIKU|八宝|よこ田|まことや|山家|くろ㐂|光壽|La Boheme|ボエム|ラ・ボエム|Brazil/;
+function bkOf(n){n=n||'';if(BKW.test(n))return ['w','🟢 可直接去（熱門時段要排隊）'];if(BKR.test(n))return ['r','🔴 要訂位'];if(BKY.test(n))return ['y','🟡 建議訂位'];return ['u','⚪ 訂位情況未確認'];}
+function bkB(n){var b=bkOf(n);return '<span class="bk bk'+b[0]+'">'+b[1]+'</span>'}
 function altList(it,s){
  var out={},self=stripNum(it.title);
  D.itinerary.forEach(function(o){var nr=D.nearby[o.seedKey];if(!nr||!nr.food)return;nr.food.forEach(function(x){var p=PL[x.key];if(!p||p.lat==null)return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1200&&!out[x.name])out[x.name]={n:x.name,m:m,star:x.star,k:x.key}})});
@@ -848,9 +855,9 @@ function altList(it,s){
 }
 function altHTML(it,s){var a=altList(it,s);
  var o='<div class="alt"><b>🍽 呢區其他揀（行程食物唔啱口味可以轉）</b>';
- a.forEach(function(x){var p=x.k&&PL[x.k],im=p?pph(p):(x.rec?RIMG[x.n]:'');o+='<a class="th" target="_blank" href="'+gm(x.n)+'">'+(im?'<img loading="lazy" src="'+im+'">':'')+'<span>'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span></span></a>'});
+ a.forEach(function(x){var p=x.k&&PL[x.k],im=p?pph(p):(x.rec?RIMG[x.n]:'');o+='<a class="th" target="_blank" href="'+gm(x.n)+'">'+(im?'<img loading="lazy" src="'+im+'">':'')+'<span>'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span><br>'+bkB(x.n)+'</span></a>'});
  var tb=TABE.filter(function(t){return hav(s.lat,s.lng,t.c[0],t.c[1])<(t.r||3000)});
- if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a class="th" target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'"><div class="noimg2">📷</div><span>'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'<br><span class="dim sm">㩒落去喺 Google Maps 睇相</span></span></a>'})}
+ if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a class="th" target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'"><div class="noimg2">📷</div><span>'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'<br>'+bkB(t.n)+' <span class="dim sm">㩒落去睇相</span></span></a>'})}
  o+='<a target="_blank" style="margin-top:8px" href="https://www.google.com/maps/search/restaurants/@'+s.lat+','+s.lng+',16z">📍 用 Google Maps 睇附近所有餐廳（有相、評分）</a>';
  return o+'</div>'}
 function toggleAlt(k){var e=$('#al-'+k);e.hidden=!e.hidden}
@@ -972,7 +979,7 @@ function updMap(fit){
  var nc=L0.filter(function(p){return p.lat==null}).length;
  $('#cnt').textContent=L0.length+' 個結果，地圖有 '+pts.length+' 個'+(nc?'，'+nc+' 個冇座標（只喺清單）':'');
  var h='';L0.slice(0,80).forEach(function(p){var t=TYP[p.type]||TYP.play,img=pph(p);
-  h+='<div class="pc">'+(img?'<img loading="lazy" src="'+img+'">':'<div class="noimg">'+t[0]+'</div>')+'<div class="pb"><div><b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b></div><div class="dim sm">'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'</div><div class="sm clamp">'+esc(p.note||'')+'</div><div class="btns">'+(p.lat!=null?'<button onclick="showP(\''+p.seedKey+'\')">地圖睇</button>':'<span class="dim sm">冇座標</span>')+'<a target="_blank" href="'+gm(p.name)+'">搜尋</a></div></div></div>'});
+  h+='<div class="pc">'+(img?'<img loading="lazy" src="'+img+'">':'<div class="noimg">'+t[0]+'</div>')+'<div class="pb"><div><b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b></div>'+(p.type==='food'?'<div>'+bkB(p.name)+'</div>':'')+'<div class="dim sm">'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'</div><div class="sm clamp">'+esc(p.note||'')+'</div><div class="btns">'+(p.lat!=null?'<button onclick="showP(\''+p.seedKey+'\')">地圖睇</button>':'<span class="dim sm">冇座標</span>')+'<a target="_blank" href="'+gm(p.name)+'">搜尋</a></div></div></div>'});
  if(L0.length>80)h+='<div class="dim sm c">只顯示頭80個，用上面篩選縮窄</div>';
  $('#plist').innerHTML=h;
 }
@@ -1010,7 +1017,7 @@ function renderInfo(){
  h+='<details class="card"><summary>🥩 燒肉排名</summary><ol class="sm">'+D.yakiniku.map(function(y){return '<li><b>'+esc(y.name)+'</b> · '+esc(y.area)+'<br>'+esc(y.note)+'</li>'}).join('')+'</ol></details>';
  h+='<details class="card"><summary>🏅 Tabelog連結</summary><div class="sm">'+D.tabelogLinks.map(function(t){return '<a class="tl2" target="_blank" href="'+esc(t.url)+'">'+(t.priority?'⭐ ':'')+esc(t.label)+'</a>'}).join('')+'</div></details>';
  h+='<details class="card"><summary>💡 路線靈感</summary>'+D.routeIdeas.map(function(r){return '<p class="sm"><b>'+esc(r.title)+'</b> <span class="dim">'+esc(r.tag||'')+'</span><br>'+esc(r.detail)+'</p>'}).join('')+'</details>';
- h+='<details class="card"><summary>⚠️ 未核實</summary><p class="sm">所有舖頭營業時間、休息日、訂位要求、宵夜店營業時間、交通時間（約數）、價錢，出發前都要再核實。冇座標嘅地方唔會畫喺地圖。</p></details>';
+ h+='<details class="card"><summary>⚠️ 未核實</summary><p class="sm">訂位標籤（🔴🟡🟢）係按店型同名氣嘅一般情況估，並非逐間核實，出發前去 Tabelog／Google Maps 或店舖官網再確認；所有舖頭營業時間、休息日、訂位要求、宵夜店營業時間、交通時間（約數）、價錢，出發前都要再核實。冇座標嘅地方唔會畫喺地圖。</p></details>';
  el.innerHTML=h;
 }
 /* ---------- tabs ---------- */
