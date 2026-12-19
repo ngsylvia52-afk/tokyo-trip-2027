@@ -728,6 +728,7 @@ a.th{display:flex!important;gap:10px;align-items:center}a.th img{width:56px;heig
 .bk{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px;margin:2px 0}.bkr{background:#fde0e0;color:#a02020}.bky{background:#fff1c9;color:#8a6200}.bkw{background:#dff3e2;color:#1f6a35}.bku{background:#eee;color:#666}details.card>summary::after{content:"▾";float:right;font-size:18px}details.card[open]>summary::after{content:"▴"}details.card>summary{font-weight:700}
 .ir{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--l)}.ir>span:first-child{flex:none;font-weight:700;min-width:36px}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tgrid a{display:block;text-align:center;padding:9px 4px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+#sheet{display:none;position:fixed;left:10px;right:10px;bottom:104px;z-index:2000;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 6px 24px #0004;max-height:50vh;overflow:auto}#sheet .rimg{width:100%;max-height:120px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}#sheet .sx{position:absolute;right:8px;top:6px;border:0;background:#eee;border-radius:50%;width:28px;height:28px;font-size:14px}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -862,6 +863,13 @@ function altHTML(it,s){var a=altList(it,s);
  if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a class="th" target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'"><div class="noimg2">📷</div><span>'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'<br>'+bkB(t.n)+' <span class="dim sm">㩒落去睇相</span></span></a>'})}
  o+='<a target="_blank" style="margin-top:8px" href="https://www.google.com/maps/search/restaurants/@'+s.lat+','+s.lng+',16z">📍 用 Google Maps 睇附近所有餐廳（有相、評分）</a>';
  return o+'</div>'}
+
+function showSheet(p){
+ var t=TYP[p.type]||TYP.play,pp=pph(p),e=$('#sheet');
+ if(!e){e=document.createElement('div');e.id='sheet';document.body.appendChild(e)}
+ e.innerHTML='<button class="sx" onclick="closeSheet()">✕</button>'+(pp?'<img class="rimg" src="'+pp+'">':'')+'<b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b>'+(p.type==='food'?'<div>'+bkB(p.name)+'</div>':'')+'<div class="dim sm">'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'</div><div class="sm" style="margin:4px 0">'+esc((p.note||'').slice(0,160))+'</div><a class="pill" target="_blank" href="'+gm(p.name)+'">📍 Google Maps</a> <a class="pill" target="_blank" href="'+gdir(p.lat,p.lng)+'">🧭 導航</a> <span class="sm">加入 <select id="pd2">'+D.days.map(function(d,i){return '<option value="'+i+'">'+d.dayLabel+'</option>'}).join('')+'</select> <button class="pill" onclick="addTo(\''+p.seedKey+'\',+document.getElementById(\'pd2\').value);closeSheet()">加入</button></span>';
+ e.style.display='block'}
+function closeSheet(){var e=$('#sheet');if(e)e.style.display='none'}
 function toggleAlt(k){var e=$('#al-'+k);e.hidden=!e.hidden}
 function toggleNear(k){var e=$('#nr-'+k);e.hidden=!e.hidden}
 function setDone(k,v){var d=store.get('done',{});if(v)d[k]=1;else delete d[k];store.set('done',d)}
@@ -975,6 +983,7 @@ function updMap(fit){
   var m=L.circleMarker([p.lat,p.lng],{radius:p.star?9:7,color:p.star?'#f5b800':'#fff',weight:p.star?3:2,fillColor:t[2],fillOpacity:.95}).addTo(map);
   m.bindTooltip(p.name.split(/[（(]/)[0],{permanent:true,direction:'right',className:'lbl',offset:[6,0]});
   m.bindPopup(function(){var pp=pph(p);var o=(pp?'<img class="rimg" src="'+pp+'">':'')+'<b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b><br>'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'<br><span class="sm">'+esc((p.note||'').slice(0,110))+'</span><br><a target="_blank" href="'+gm(p.name)+'">Google Maps</a> · 加入 <select id="pd">'+D.days.map(function(d,i){return '<option value="'+i+'">'+d.dayLabel+'</option>'}).join('')+'</select> <button onclick="addTo(\''+p.seedKey+'\',+document.getElementById(\'pd\').value)">加入</button>';return o});
+  m.on('click',function(){showSheet(p)});
   mm.push(m);PMK[p.seedKey]=m;pts.push([p.lat,p.lng])});
  lbl();recListUpd();
  if(fit&&pts.length)map.fitBounds(pts,{padding:[25,25],maxZoom:16});syncOv();
@@ -1039,7 +1048,7 @@ function renderInfo(){
  el.innerHTML=h;
 }
 /* ---------- tabs ---------- */
-function go(t){tab=t;if(map){map.remove();map=null}
+function go(t){closeSheet();tab=t;if(map){map.remove();map=null}
  document.querySelectorAll('.tb button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
  ({home:renderHome,plan:renderPlan,map:renderMap,list:renderList,info:renderInfo})[t]();window.scrollTo(0,0)}
 document.querySelectorAll('.tb button').forEach(function(b){b.onclick=function(){go(this.dataset.tab)}});
