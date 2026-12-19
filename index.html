@@ -724,6 +724,8 @@ function syncOv(){if(!map)return;var b=map.getBounds().pad(0.3),z=map.getZoom();
 
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var EXTRA={"d2-chureito": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Chuurei-tou_Fujiyoshida_17025277650_c59733d6ba_o.jpg/960px-Chuurei-tou_Fujiyoshida_17025277650_c59733d6ba_o.jpg", "d2-oishi": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/KawaguchiKo.jpg/960px-KawaguchiKo.jpg", "d2-yamanaka": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Mount_Fuji_and_Lake_Yamanaka.JPG/960px-Mount_Fuji_and_Lake_Yamanaka.JPG", "d3-meiji": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Meiji_Jingu_2023-3.jpg/960px-Meiji_Jingu_2023-3.jpg", "d3-omotesando": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Omotesando_Tokyo_spring_2012.JPG/960px-Omotesando_Tokyo_spring_2012.JPG", "d1-radiokaikan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sotokanda%2C_Akihabara_Electric_Town_at_night_20231114.png/960px-Sotokanda%2C_Akihabara_Electric_Town_at_night_20231114.png", "d4-haruna-shrine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Haruna_Honden.JPG/960px-Haruna_Honden.JPG", "d5-ginza-six": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Ginza-WAKO_at_night.jpg/960px-Ginza-WAKO_at_night.jpg", "d5-tower": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tokyo_Tower_2023.jpg/960px-Tokyo_Tower_2023.jpg", "d6-ueno-park": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Ueno_park.jpg/960px-Ueno_park.jpg", "d6-ameyoko": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Ueno_20241210_133139.jpg/960px-Ueno_20241210_133139.jpg"};
+function pimg(it){var s0=D.stops[it.seedKey]||{};if(EXTRA[it.seedKey])return EXTRA[it.seedKey];if(s0.photoKey==='mustgo-tokyo-ichibangai')return '';return ph(s0.photoKey)}
 function ph(k){return k&&PH[k]?'photos/'+PH[k]:''}
 function gm(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 function gdir(la,ln){return 'https://www.google.com/maps/dir/?api=1&destination='+la+','+ln}
@@ -770,7 +772,7 @@ function dayView(i){
  h+='</div>';
  if(TRANS[i])h+='<details class="trans"><summary>🚗 自駕 vs 電車／巴士</summary>'+TRANS[i]+'</details>';
  its.forEach(function(it,k){
-  var kd=KIND[it.kind]||['','',''],s=sc(it),s0=D.stops[it.seedKey]||{},img=ph(s0.photoKey),nr=D.nearby[it.seedKey];
+  var kd=KIND[it.kind]||['','',''],s=sc(it),s0=D.stops[it.seedKey]||{},img=pimg(it),nr=D.nearby[it.seedKey];
   h+='<div class="stop" id="st-'+it.seedKey+'" style="--bc:'+kd[2]+'"><div class="tl">'+esc(it.timeLabel||'')+'</div><div class="sc">';
   h+='<div class="meta"><span class="n" style="background:'+kd[2]+'">'+(k+1)+'</span><span class="kd">'+kd[0]+' '+kd[1]+'</span>';
   if(s)h+='<a class="pill sm2" target="_blank" href="'+gdir(s.lat,s.lng)+'">📍 導航</a>';
@@ -786,7 +788,7 @@ function dayView(i){
  });
  var ex=(store.get('extra',{})[i]||[]);
  if(ex.length){h+='<h3 class="sec">➕ 我加入嘅</h3>';ex.forEach(function(k){var p=PL[k];if(!p)return;h+='<div class="card"><div class="row"><b>'+esc(p.name)+'</b><button class="pill" onclick="rmExtra('+i+',\''+k+'\')">移除</button></div><p class="dim sm">'+esc(p.area||'')+' · '+esc((p.note||'').slice(0,90))+'</p></div>'});}
- h+='<h3 class="sec">🗺 今日地圖</h3><div class="mapbar"><label><input type="checkbox" onchange="toggleNearMap(this.checked)"> 顯示附近舖頭（小點）</label></div><div id="dmap" class="map"></div><div id="mapwarn"></div><div class="dim sm">街道圖：© OpenStreetMap contributors（預先截圖，可以放大睇街）。冇座標嘅地方只喺清單，唔會畫點。</div>';
+ h+='<h3 class="sec">🗺 今日地圖</h3><div class="mapbar"><label><input type="checkbox" onchange="toggleNearMap(this.checked)"> 顯示附近舖頭（小點）</label></div><div id="dmap" class="map"></div><div id="mapwarn"></div><div class="dim sm">街道圖：© OpenStreetMap contributors；部分景點相片：Wikimedia Commons（免費授權）。冇座標嘅地方只喺清單，唔會畫點。</div>';
  return h;
 }
 function nearHTML(nr){
