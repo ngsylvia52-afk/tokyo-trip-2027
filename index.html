@@ -720,6 +720,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;margin:6px 2px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px #bbb}.legend i.gold{background:#fff;border:3px solid #f5b800;box-shadow:none}.legend a{margin-left:auto;color:#555;text-decoration:underline}
 .recbox{border:var(--b);border-radius:16px;background:#f3ecff;padding:8px 12px;margin:10px 0}.recbox summary{font-weight:700;cursor:pointer}.rc{padding:8px 0;border-top:1px dashed #c9b6ef}
 .rimg{width:100%;max-height:170px;object-fit:cover;border-radius:12px;border:2px solid #222;display:block;margin-bottom:4px}
+.leaflet-popup-content{min-width:210px}.leaflet-popup-content .rimg{max-height:130px}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -821,7 +822,7 @@ function initDayMap(i){
  mkBase('dmap');
  its.forEach(function(it,k){var s=sc(it);if(!s)return;var kd=KIND[it.kind]||['','',''];
   var m=L.marker([s.lat,s.lng],{icon:numIcon(k+1,kd[2]),zIndexOffset:1000}).addTo(map);
-  m.bindPopup('<b>'+(k+1)+'. '+esc(stripNum(it.title))+'</b><br><a target="_blank" href="'+gdir(s.lat,s.lng)+'">導航</a> · <a target="_blank" href="'+gm(stripNum(it.title).split(/[（(]/)[0])+'">Google Maps</a>');
+  var pi=pimg(it);m.bindPopup((pi?'<img class="rimg" src="'+pi+'">':'')+'<b>'+(k+1)+'. '+esc(stripNum(it.title))+'</b><br><a target="_blank" href="'+gdir(s.lat,s.lng)+'">導航</a> · <a target="_blank" href="'+gm(stripNum(it.title).split(/[（(]/)[0])+'">Google Maps</a>');
   mk[it.seedKey]=m;pts.push([s.lat,s.lng])});
  (store.get('extra',{})[i]||[]).forEach(function(k){var p=PL[k];if(p&&p.lat!=null){L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',weight:2,fillColor:'#7c3aed',fillOpacity:1}).addTo(map).bindTooltip(p.name);pts.push([p.lat,p.lng])}});
  if(pts.length>1)L.polyline(pts.filter(function(_,j){return true}),{color:'#e8553d',weight:3,dashArray:'6 6',opacity:.7}).addTo(map);
@@ -887,7 +888,7 @@ function updMap(fit){
  L0.forEach(function(p){if(p.lat==null)return;var t=TYP[p.type]||TYP.play;
   var m=L.circleMarker([p.lat,p.lng],{radius:p.star?9:7,color:p.star?'#f5b800':'#fff',weight:p.star?3:2,fillColor:t[2],fillOpacity:.95}).addTo(map);
   m.bindTooltip(p.name.split(/[（(]/)[0],{permanent:true,direction:'right',className:'lbl',offset:[6,0]});
-  m.bindPopup(function(){var o='<b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b><br>'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'<br><span class="sm">'+esc((p.note||'').slice(0,110))+'</span><br><a target="_blank" href="'+gm(p.name)+'">Google Maps</a> · 加入 <select id="pd">'+D.days.map(function(d,i){return '<option value="'+i+'">'+d.dayLabel+'</option>'}).join('')+'</select> <button onclick="addTo(\''+p.seedKey+'\',+document.getElementById(\'pd\').value)">加入</button>';return o});
+  m.bindPopup(function(){var pp=ph(p.seedKey);var o=(pp?'<img class="rimg" src="'+pp+'">':'')+'<b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b><br>'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'<br><span class="sm">'+esc((p.note||'').slice(0,110))+'</span><br><a target="_blank" href="'+gm(p.name)+'">Google Maps</a> · 加入 <select id="pd">'+D.days.map(function(d,i){return '<option value="'+i+'">'+d.dayLabel+'</option>'}).join('')+'</select> <button onclick="addTo(\''+p.seedKey+'\',+document.getElementById(\'pd\').value)">加入</button>';return o});
   mm.push(m);PMK[p.seedKey]=m;pts.push([p.lat,p.lng])});
  lbl();
  if(fit&&pts.length)map.fitBounds(pts,{padding:[25,25],maxZoom:16});syncOv();
