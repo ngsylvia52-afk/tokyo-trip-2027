@@ -723,6 +723,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .leaflet-popup-content{min-width:210px}.leaflet-popup-content .rimg{max-height:130px}
 .alt a{display:block;color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid var(--l);font-size:14px}.alt b{display:block;margin-bottom:4px;font-size:14px}
 .shc{display:flex;gap:10px;align-items:center;border-top:1px solid var(--l);padding:8px 0}.shc input{width:18px;height:18px;accent-color:var(--ink);flex:none}.shc img,.shc .noimg{width:68px;height:68px;object-fit:cover;border-radius:12px;flex:none;background:#f3ece0;display:flex;align-items:center;justify-content:center;font-size:26px}details.card>summary{cursor:pointer;list-style:none;padding:2px 0}
+a.th{display:flex!important;gap:10px;align-items:center}a.th img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -810,7 +811,7 @@ function dayView(i){
 function nearHTML(nr){
  if(!nr)return '';var o='';
  [['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩']].forEach(function(g){var a=nr[g[0]];if(!a||!a.length)return;
-  o+='<div class="ng"><b>'+g[1]+'</b>';a.forEach(function(x){o+='<a href="'+gm(x.name)+'" target="_blank">'+(x.star?'⭐ ':'')+esc(x.name)+' <span class="dim">'+x.m+'m</span></a>'});o+='</div>'});
+  o+='<div class="ng"><b>'+g[1]+'</b>';a.forEach(function(x){var p=PL[x.key],im=p?pph(p):'';o+='<a class="th" href="'+gm(x.name)+'" target="_blank">'+(im?'<img loading="lazy" src="'+im+'">':'')+'<span>'+(x.star?'⭐ ':'')+esc(x.name)+' <span class="dim">'+x.m+'m</span></span></a>'});o+='</div>'});
  return o||'<span class="dim">附近冇資料</span>';
 }
 
@@ -839,14 +840,14 @@ var TABE=[
 function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
 function altList(it,s){
  var out={},self=stripNum(it.title);
- D.itinerary.forEach(function(o){var nr=D.nearby[o.seedKey];if(!nr||!nr.food)return;nr.food.forEach(function(x){var p=PL[x.key];if(!p||p.lat==null)return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1200&&!out[x.name])out[x.name]={n:x.name,m:m,star:x.star}})});
- D.places.forEach(function(p){if(p.type!=='food'||p.lat==null||/已結業/.test((p.name||'')+(p.note||'')))return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1500&&!out[p.name])out[p.name]={n:p.name.replace(/^⚠️\s*/,''),m:m,star:p.star}});
+ D.itinerary.forEach(function(o){var nr=D.nearby[o.seedKey];if(!nr||!nr.food)return;nr.food.forEach(function(x){var p=PL[x.key];if(!p||p.lat==null)return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1200&&!out[x.name])out[x.name]={n:x.name,m:m,star:x.star,k:x.key}})});
+ D.places.forEach(function(p){if(p.type!=='food'||p.lat==null||/已結業/.test((p.name||'')+(p.note||'')))return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1500&&!out[p.name])out[p.name]={n:p.name.replace(/^⚠️\s*/,''),m:m,star:p.star,k:p.seedKey}});
  RECS.forEach(function(r){if(r.t!=='food')return;var m=hav(s.lat,s.lng,r.lat,r.lng);if(m<3000&&r.n!==self)out[r.n]={n:r.n,m:m,rec:1}});
  return Object.keys(out).map(function(k){return out[k]}).filter(function(x){var h=x.n.split(/[（( ]/)[0];if(self.indexOf(h)>=0)return false;return !D.itinerary.some(function(o){return o.kind!=='food'&&stripNum(o.title).indexOf(h)>=0})}).sort(function(a,b){return a.m-b.m}).slice(0,6);
 }
 function altHTML(it,s){var a=altList(it,s);
  var o='<div class="alt"><b>🍽 呢區其他揀（行程食物唔啱口味可以轉）</b>';
- a.forEach(function(x){o+='<a target="_blank" href="'+gm(x.n)+'">'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span></a>'});
+ a.forEach(function(x){var p=x.k&&PL[x.k],im=p?pph(p):(x.rec?RIMG[x.n]:'');o+='<a class="th" target="_blank" href="'+gm(x.n)+'">'+(im?'<img loading="lazy" src="'+im+'">':'')+'<span>'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span></span></a>'});
  var tb=TABE.filter(function(t){return hav(s.lat,s.lng,t.c[0],t.c[1])<(t.r||3000)});
  if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'">'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'</a>'})}
  o+='<a target="_blank" style="margin-top:8px" href="https://www.google.com/maps/search/restaurants/@'+s.lat+','+s.lng+',16z">📍 用 Google Maps 睇附近所有餐廳（有相、評分）</a>';
