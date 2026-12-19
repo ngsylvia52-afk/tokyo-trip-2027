@@ -726,6 +726,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 a.th{display:flex!important;gap:10px;align-items:center}a.th img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
 .noimg2{width:56px;height:56px;border-radius:10px;background:#efe3cf;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 .bk{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px;margin:2px 0}.bkr{background:#fde0e0;color:#a02020}.bky{background:#fff1c9;color:#8a6200}.bkw{background:#dff3e2;color:#1f6a35}.bku{background:#eee;color:#666}details.card>summary::after{content:"▾";float:right;font-size:18px}details.card[open]>summary::after{content:"▴"}details.card>summary{font-weight:700}
+.ir{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--l)}.ir>span:first-child{flex:none;font-weight:700;min-width:36px}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -1009,15 +1010,29 @@ function renderList(){
  el.innerHTML=h;
 }
 /* ---------- info ---------- */
+var infoTab='go';
 function renderInfo(){
- var h='<h2>ℹ️ 資訊</h2>';
- h+='<details open class="card"><summary>✈️ 航班候選（Trip.com截圖，未訂）</summary><p class="sm">去程：10:50→15:55 HK$2,387；13:00→18:05；19:55→HND 00:45+1 HK$2,320；02:00→07:05 HK$2,529。回程：08:15→12:40；20:05→00:30+1；06:35 HND→10:50。暫以10:50去、20:05回做基準。</p></details>';
- h+='<details class="card"><summary>🏨 酒店候選（未訂）</summary><p class="sm">相鐵FRESA INN 東京神田（Trip.com截圖，免費取消至1/26 22:00）；MYSTAYS神田只係基地參考。5晚，3星以上。</p></details>';
- h+='<details open class="card"><summary>🚗 租跑車</summary><div class="sm"><p>神田附近我冇搵到跑車租賃店。搵到嘅：</p><ul><li><b>カーレンタル東京</b>（千葉縣松戶市河原塚154-1，047-391-8484）：專做日本跑車，有AE86、GT-R、S2000、GR Yaris；10小時¥16,800起（報導價，核實）；近成田／東京站，好多外國客。由神田去要坐車，路程未核實。</li><li><b>Toyota租車GR86</b>：東京得好少店有（舊論壇資料），要上官網查。</li><li><b>AE86真車</b>：有店話東京可租嘅AE86好少，網上舊文好多失效；先確認實車、保險同免責條件再俾訂金。MX-5連鎖店比較易搵。</li></ul><p><b>租之前問清楚</b>：有冇雪胎？可唔可以入群馬山區？保險免責額？MT定AT？取車還車時間同地點（可否配合夜貓）？</p><p><b>國際駕照</b>：要1949年公約嘅實體小冊子IDP＋香港牌＋護照；電子版唔收（Hertz規定）。揸車嗰個人帶晒。</p><p class="dim">冬天提醒：2月榛名山可能結冰，後驅跑車冇雪胎好危險；路況差就唔好上山。</p></div></details>';
- h+='<details class="card"><summary>🥩 燒肉排名</summary><ol class="sm">'+D.yakiniku.map(function(y){return '<li><b>'+esc(y.name)+'</b> · '+esc(y.area)+'<br>'+esc(y.note)+'</li>'}).join('')+'</ol></details>';
- h+='<details class="card"><summary>🏅 Tabelog連結</summary><div class="sm">'+D.tabelogLinks.map(function(t){return '<a class="tl2" target="_blank" href="'+esc(t.url)+'">'+(t.priority?'⭐ ':'')+esc(t.label)+'</a>'}).join('')+'</div></details>';
- h+='<details class="card"><summary>💡 路線靈感</summary>'+D.routeIdeas.map(function(r){return '<p class="sm"><b>'+esc(r.title)+'</b> <span class="dim">'+esc(r.tag||'')+'</span><br>'+esc(r.detail)+'</p>'}).join('')+'</details>';
- h+='<details class="card"><summary>⚠️ 未核實</summary><p class="sm">訂位標籤（🔴🟡🟢）係按店型同名氣嘅一般情況估，並非逐間核實，出發前去 Tabelog／Google Maps 或店舖官網再確認；所有舖頭營業時間、休息日、訂位要求、宵夜店營業時間、交通時間（約數）、價錢，出發前都要再核實。冇座標嘅地方唔會畫喺地圖。</p></details>';
+ var T=[['go','✈️ 出發'],['car','🚗 租車'],['eat','🍽 食'],['idea','💡 靈感'],['chk','⚠️ 注意']];
+ var h='<div class="chips s">'+T.map(function(t){return '<button class="chip'+(infoTab===t[0]?' on':'')+'" onclick="infoTab=\''+t[0]+'\';renderInfo()">'+t[1]+'</button>'}).join('')+'</div>';
+ if(infoTab==='go'){
+  h+='<div class="card"><b>✈️ 航班（未訂）</b><div class="sm" style="margin-top:6px"><div class="ir"><span>去程</span><span>10:50→15:55　<b>HK$2,387</b>（暫定）<br>13:00→18:05<br>19:55→00:45+1　HK$2,320<br>02:00→07:05　HK$2,529</span></div><div class="ir"><span>回程</span><span>20:05→00:30+1（暫定）<br>08:15→12:40<br>06:35 HND→10:50</span></div></div></div>';
+  h+='<div class="card"><b>🏨 酒店（未訂）</b><div class="sm" style="margin-top:6px">5 晚，3 星以上<br>• 相鐵 FRESA INN 東京神田：免費取消至 1/26 22:00<br>• MYSTAYS 神田：只作參考</div></div>';
+ }else if(infoTab==='car'){
+  h+='<div class="card"><b>🚗 租跑車</b><div class="sm" style="margin-top:6px">神田附近冇搵到跑車租賃店，搵到：</div>';
+  h+='<div class="ir"><span>①</span><span><b>カーレンタル東京</b>（松戶市）<br>專做日本跑車：AE86、GT-R、S2000、GR Yaris<br>10 小時 ¥16,800 起（報導價，要核實）<br>電話 047-391-8484<br><span class="dim">由神田要坐車，路程未核實</span></span></div>';
+  h+='<div class="ir"><span>②</span><span><b>Toyota 租車 GR86</b><br><span class="dim">東京好少店有（舊資料），要上官網查</span></span></div>';
+  h+='<div class="ir"><span>③</span><span><b>AE86 真車</b><br><span class="dim">東京可租嘅好少，網上舊文多失效；先確認實車、保險、免責條件先俾訂金。MX-5 連鎖店較易搵</span></span></div></div>';
+  h+='<div class="card"><b>租之前問清楚</b><div class="sm" style="margin-top:6px">• 有冇雪胎？<br>• 可唔可以入群馬山區？<br>• 保險免責額？<br>• MT 定 AT？<br>• 取車／還車時間同地點（可否配合夜貓）？</div></div>';
+  h+='<div class="card"><b>🪪 國際駕照</b><div class="sm" style="margin-top:6px">要 1949 年公約嘅<b>實體小冊子 IDP</b> ＋ 香港牌 ＋ 護照。電子版唔收（Hertz 規定）。揸車嗰個人帶晒。</div></div>';
+  h+='<div class="card" style="background:#fff1c9"><b>❄️ 冬天提醒</b><div class="sm" style="margin-top:6px">2 月榛名山可能結冰，後驅跑車冇雪胎好危險；路況差就唔好上山。</div></div>';
+ }else if(infoTab==='eat'){
+  h+='<details class="card" open><summary>🥩 燒肉排名（'+D.yakiniku.length+'）</summary><ol class="sm">'+D.yakiniku.map(function(y){return '<li style="margin:6px 0"><b>'+esc(y.name)+'</b> · '+esc(y.area)+'<br><span class="dim">'+esc(y.note)+'</span></li>'}).join('')+'</ol></details>';
+  h+='<details class="card"><summary>🏅 Tabelog 分類連結</summary><div class="sm">'+D.tabelogLinks.map(function(t){return '<a class="tl2" target="_blank" href="'+esc(t.url)+'">'+(t.priority?'⭐ ':'')+esc(t.label)+'</a>'}).join('')+'</div></details>';
+ }else if(infoTab==='idea'){
+  h+='<div class="dim sm" style="margin:4px 2px">行程以外嘅備選（'+D.routeIdeas.length+' 個），㩒開睇</div>'+D.routeIdeas.map(function(r){return '<details class="card"><summary><b>'+esc(r.title)+'</b>'+(r.tag?' <span class="dim sm">'+esc(r.tag)+'</span>':'')+'</summary><p class="sm">'+esc(r.detail)+'</p></details>'}).join('');
+ }else{
+  h+='<div class="card"><b>⚠️ 未核實</b><div class="sm" style="margin-top:6px">• 訂位標籤（🔴🟡🟢）係按店型同名氣估，並非逐間核實<br>• 營業時間、休息日、訂位要求、宵夜店時間<br>• 交通時間（約數）同價錢<br>• 冇座標嘅地方唔會畫喺地圖<br><br>出發前去 Tabelog／Google Maps／官網再確認。</div></div>';
+ }
  el.innerHTML=h;
 }
 /* ---------- tabs ---------- */
