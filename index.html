@@ -722,6 +722,7 @@ summary{cursor:pointer;font-weight:700}.tl2{display:inline-block;margin:3px 6px 
 .rimg{width:100%;max-height:170px;object-fit:cover;border-radius:12px;border:2px solid #222;display:block;margin-bottom:4px}
 .leaflet-popup-content{min-width:210px}.leaflet-popup-content .rimg{max-height:130px}
 .alt a{display:block;color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid var(--l);font-size:14px}.alt b{display:block;margin-bottom:4px;font-size:14px}
+.shc{display:flex;gap:10px;align-items:center;border-top:1px solid var(--l);padding:8px 0}.shc input{width:18px;height:18px;accent-color:var(--ink);flex:none}.shc img,.shc .noimg{width:68px;height:68px;object-fit:cover;border-radius:12px;flex:none;background:#f3ece0;display:flex;align-items:center;justify-content:center;font-size:26px}details.card>summary{cursor:pointer;list-style:none;padding:2px 0}
 </style></head><body><div id="view"></div>
 <nav class="tb"><button data-tab="home" style="--c:#f4a6a0"><span>🏠</span>首頁</button><button data-tab="plan" style="--c:#a9c4e8"><span>🗓</span>行程</button><button data-tab="map" style="--c:#b7d9b0"><span>🗺</span>地圖</button><button data-tab="list" style="--c:#f6d58a"><span>✅</span>清單</button><button data-tab="info" style="--c:#d9b8ec"><span>ℹ️</span>資訊</button></nav>
 <script>/* @preserve
@@ -832,21 +833,23 @@ var TABE=[
 {c:[35.7098,139.7745],n:"鮨 人生（上野）",s:"3.45"},
 {c:[35.7098,139.7745],n:"まことや（上野御徒町 天婦羅）",s:"3.46"},
 {c:[35.7098,139.7745],n:"とんかつ 山家 上野店",s:"上野炸豬扒類第1"},
-{c:[36.4915,138.9157],n:"元祖 田丸屋（水沢うどん，伊香保）",s:""},
-{c:[36.4915,138.9157],n:"大澤屋 第一店舗（水沢うどん）",s:""}
+{c:[36.4915,138.9157],r:9000,n:"元祖 田丸屋（水沢うどん，伊香保）",s:""},{c:[36.4915,138.9157],r:9000,n:"水沢うどん 松島屋",s:""},{c:[36.4915,138.9157],r:9000,n:"水沢うどん 清水屋",s:""},{c:[36.4915,138.9157],r:9000,n:"焼きまんじゅう 原嶋屋総本家（渋川，群馬名物）",s:""},
+{c:[36.4915,138.9157],r:9000,n:"大澤屋 第一店舗（水沢うどん）",s:""}
 ];
 function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
 function altList(it,s){
  var out={},self=stripNum(it.title);
  D.itinerary.forEach(function(o){var nr=D.nearby[o.seedKey];if(!nr||!nr.food)return;nr.food.forEach(function(x){var p=PL[x.key];if(!p||p.lat==null)return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1200&&!out[x.name])out[x.name]={n:x.name,m:m,star:x.star}})});
+ D.places.forEach(function(p){if(p.type!=='food'||p.lat==null||/已結業/.test((p.name||'')+(p.note||'')))return;var m=hav(s.lat,s.lng,p.lat,p.lng);if(m<1500&&!out[p.name])out[p.name]={n:p.name.replace(/^⚠️\s*/,''),m:m,star:p.star}});
  RECS.forEach(function(r){if(r.t!=='food')return;var m=hav(s.lat,s.lng,r.lat,r.lng);if(m<3000&&r.n!==self)out[r.n]={n:r.n,m:m,rec:1}});
  return Object.keys(out).map(function(k){return out[k]}).filter(function(x){var h=x.n.split(/[（( ]/)[0];if(self.indexOf(h)>=0)return false;return !D.itinerary.some(function(o){return o.kind!=='food'&&stripNum(o.title).indexOf(h)>=0})}).sort(function(a,b){return a.m-b.m}).slice(0,6);
 }
 function altHTML(it,s){var a=altList(it,s);
  var o='<div class="alt"><b>🍽 呢區其他揀（行程食物唔啱口味可以轉）</b>';
  a.forEach(function(x){o+='<a target="_blank" href="'+gm(x.n)+'">'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span></a>'});
- var tb=TABE.filter(function(t){return hav(s.lat,s.lng,t.c[0],t.c[1])<3000});
+ var tb=TABE.filter(function(t){return hav(s.lat,s.lng,t.c[0],t.c[1])<(t.r||3000)});
  if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'">'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'</a>'})}
+ o+='<a target="_blank" style="margin-top:8px" href="https://www.google.com/maps/search/restaurants/@'+s.lat+','+s.lng+',16z">📍 用 Google Maps 睇附近所有餐廳（有相、評分）</a>';
  return o+'</div>'}
 function toggleAlt(k){var e=$('#al-'+k);e.hidden=!e.hidden}
 function toggleNear(k){var e=$('#nr-'+k);e.hidden=!e.hidden}
@@ -973,11 +976,27 @@ function updMap(fit){
 }
 function showP(k){var m=PMK[k];if(!m)return;$('#amap').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){map.setView(m.getLatLng(),17);m.openPopup()},350)}
 /* ---------- list ---------- */
+var listTab='buy';
+var SG=[['d2','Day 2 · 御殿場 Outlet',/御殿場/],['d6s','Day 6 · 東京站（手信）',/東京車站|東京站/],['d6u','Day 6 · 上野／御徒町',/御徒町|上野/],['d5','Day 5 · 銀座',/銀座/],['d3s','Day 3 · 新宿',/新宿|高島屋|LUMINE|Oshman/],['d3h','Day 3 · 原宿・澀谷',/原宿|神宮前|澀谷|HARE|Scramble|niko|pocket/],['d6a','Day 6 · 成田機場',/成田機場|機場禁區/],['dep','Day 5 銀座 · 百貨專櫃（美妝為主）',/百貨|專櫃|MAC/],['any','🏪 隨處買到：藥妝店／Donki／超市（Day 3 澀谷或 Day 6 阿美橫丁最方便）',/./]];
+var SORD=['d2','d3h','d3s','dep','d5','d6s','d6u','d6a','any'];
+function shopGrp(t){var x=(t.whereToBuy||'')+' '+(t.name||'');for(var i=0;i<SG.length;i++)if(SG[i][2].test(x))return SG[i][0];return 'any'}
+function shopCard(t,done){var im=ph(t.seedKey);return '<label class="shc"><input type="checkbox" '+(done[t.seedKey]?'checked':'')+' onchange="setDone(\''+t.seedKey+'\',this.checked)">'+(im?'<img loading="lazy" src="'+im+'">':'<div class="noimg">🛍</div>')+'<span><b>'+esc(t.name)+'</b>'+(t.priceNote?'<br><span class="dim sm">'+esc(t.priceNote)+'</span>':'')+'<br><span class="sm">📍 '+esc(t.whereToBuy||'')+'</span>'+(t.note?'<br><span class="dim sm">'+esc(t.note.slice(0,80))+'</span>':'')+'</span></label>'}
 function renderList(){
- var done=store.get('done',{}),h='<h2>📝 待辦</h2>';
- function grp(arr,fn){var g={},o=[];arr.forEach(function(x){var k=x.groupName||'其他';if(!g[k]){g[k]=[];o.push(k)}g[k].push(x)});return o.map(function(k){return '<h3 class="sec">'+esc(k)+'</h3>'+g[k].map(fn).join('')}).join('')}
- h+=grp(D.todos,function(t){return '<label class="li"><input type="checkbox" '+(done[t.seedKey]?'checked':'')+' onchange="setDone(\''+t.seedKey+'\',this.checked)"><span><b>'+esc(t.title)+'</b><br><span class="dim sm">'+esc(t.note||'')+'</span></span></label>'});
- h+='<h2>🛍 必買清單</h2>'+grp(D.shopping,function(t){return '<label class="li"><input type="checkbox" '+(done[t.seedKey]?'checked':'')+' onchange="setDone(\''+t.seedKey+'\',this.checked)"><span><b>'+esc(t.name)+'</b>'+(t.priceNote?' <span class="dim">'+esc(t.priceNote)+'</span>':'')+'<br><span class="dim sm">'+esc(t.whereToBuy||'')+(t.note?' · '+esc(t.note):'')+'</span></span></label>'});
+ var done=store.get('done',{});
+ var nb=D.shopping.length,nbd=D.shopping.filter(function(t){return done[t.seedKey]}).length,nt=D.todos.length,ntd=D.todos.filter(function(t){return done[t.seedKey]}).length;
+ var h='<div class="chips s"><button class="chip'+(listTab==='buy'?' on':'')+'" onclick="listTab=\'buy\';renderList()">🛍 必買 '+nbd+'/'+nb+'</button><button class="chip'+(listTab==='todo'?' on':'')+'" onclick="listTab=\'todo\';renderList()">📝 待辦 '+ntd+'/'+nt+'</button></div>';
+ if(listTab==='todo'){
+  var g={},o=[];D.todos.forEach(function(x){var k=x.groupName||'其他';if(!g[k]){g[k]=[];o.push(k)}g[k].push(x)});
+  var ic={'待辦':'🔴','出發前':'🟡','行李':'🧳'};
+  h+=o.map(function(k){var a=g[k],d=a.filter(function(t){return done[t.seedKey]}).length;return '<details class="card" '+(k==='待辦'?'open':'')+'><summary><b>'+(ic[k]||'')+' '+esc(k==='待辦'?'要訂／要決定':k)+'</b> <span class="dim sm">'+d+'/'+a.length+'</span></summary>'+a.map(function(t){return '<label class="li"><input type="checkbox" '+(done[t.seedKey]?'checked':'')+' onchange="setDone(\''+t.seedKey+'\',this.checked)"><span><b>'+esc(t.title)+'</b><br><span class="dim sm">'+esc(t.note||'')+'</span></span></label>'}).join('')+'</details>'}).join('');
+ }else{
+  var gg={};D.shopping.forEach(function(t){var k=shopGrp(t);(gg[k]=gg[k]||[]).push(t)});
+  var shops={};D.shopping.forEach(function(t){(t.whereToBuy||'').split(/[／\/]/).forEach(function(w){w=w.replace(/（.*?）/g,'').trim();if(w)shops[w]=1})});
+  h+='<div class="card"><b>共 '+nb+' 件，分 '+SORD.filter(function(k){return gg[k]}).length+' 個地點／日子，約 '+Object.keys(shops).length+' 種買法</b><div class="sm" style="margin-top:6px">'+SORD.filter(function(k){return gg[k]}).map(function(k){var n=SG.filter(function(x){return x[0]===k})[0][1].split('（')[0].split('：')[0];return '<div>'+esc(n)+'：<b>'+gg[k].length+'</b> 件</div>'}).join('')+'</div></div>';
+  h+=SORD.filter(function(k){return gg[k]}).map(function(k){var a=gg[k],d=a.filter(function(t){return done[t.seedKey]}).length,nm=SG.filter(function(x){return x[0]===k})[0][1];
+   var w={};a.forEach(function(t){(t.whereToBuy||'').split(/[／\/]/).forEach(function(x){x=x.replace(/（.*?）/g,'').trim();if(x)w[x]=1})});
+   return '<details class="card"><summary><b>'+esc(nm)+'</b> <span class="dim sm">'+d+'/'+a.length+' 已買</span></summary><div class="dim sm" style="margin:4px 0 6px">買得到：'+esc(Object.keys(w).slice(0,8).join('、'))+'</div>'+a.map(function(t){return shopCard(t,done)}).join('')+'</details>'}).join('');
+ }
  el.innerHTML=h;
 }
 /* ---------- info ---------- */
