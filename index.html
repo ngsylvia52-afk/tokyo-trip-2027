@@ -813,6 +813,28 @@ function nearHTML(nr){
  return o||'<span class="dim">附近冇資料</span>';
 }
 
+
+var TABE=[
+{c:[35.6985,139.7738],n:"ANIKU 神田（燒肉，夜晚都開）",s:"3.39"},
+{c:[35.6985,139.7738],n:"勝本 つけ蕎麦 神田",s:"拉麵百名店2025"},
+{c:[35.4985,138.7685],n:"THE PARK（河口湖 Cafe／Pancake）",s:"3.47"},
+{c:[35.4985,138.7685],n:"La Luce（河口湖 意大利菜）",s:"3.40"},
+{c:[35.4985,138.7685],n:"ENGAWA1441（河口湖 居酒屋／牛扒）",s:"3.36"},
+{c:[35.6700,139.7040],n:"HAUTE COUTURE CAFE 表參道",s:"3.45"},
+{c:[35.6700,139.7040],n:"Shabu Shabu KINTAN 表參道",s:"3.48"},
+{c:[35.6700,139.7040],n:"鮨處 阿部 青山店（凌晨前營業）",s:"3.46"},
+{c:[35.6938,139.7005],n:"牛タン嵐 新宿西口店",s:"3.49"},
+{c:[35.6938,139.7005],n:"西口酒場ホームラン（新宿）",s:"3.46"},
+{c:[35.6938,139.7005],n:"絆壽司 歌舞伎町店",s:"3.48"},
+{c:[35.6938,139.7005],n:"とんかつ 弁慶（西新宿）",s:"3.48"},
+{c:[35.6717,139.7640],n:"銀座 八宝 海鮮自助餐",s:"3.45"},
+{c:[35.6717,139.7640],n:"銀座 よこ田（天婦羅＋壽司）",s:"3.44"},
+{c:[35.7098,139.7745],n:"鮨 人生（上野）",s:"3.45"},
+{c:[35.7098,139.7745],n:"まことや（上野御徒町 天婦羅）",s:"3.46"},
+{c:[35.7098,139.7745],n:"とんかつ 山家 上野店",s:"上野炸豬扒類第1"},
+{c:[36.4915,138.9157],n:"元祖 田丸屋（水沢うどん，伊香保）",s:""},
+{c:[36.4915,138.9157],n:"大澤屋 第一店舗（水沢うどん）",s:""}
+];
 function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
 function altList(it,s){
  var out={},self=stripNum(it.title);
@@ -820,9 +842,11 @@ function altList(it,s){
  RECS.forEach(function(r){if(r.t!=='food')return;var m=hav(s.lat,s.lng,r.lat,r.lng);if(m<3000&&r.n!==self)out[r.n]={n:r.n,m:m,rec:1}});
  return Object.keys(out).map(function(k){return out[k]}).filter(function(x){var h=x.n.split(/[（( ]/)[0];if(self.indexOf(h)>=0)return false;return !D.itinerary.some(function(o){return o.kind!=='food'&&stripNum(o.title).indexOf(h)>=0})}).sort(function(a,b){return a.m-b.m}).slice(0,6);
 }
-function altHTML(it,s){var a=altList(it,s);if(!a.length)return '';
+function altHTML(it,s){var a=altList(it,s);
  var o='<div class="alt"><b>🍽 呢區其他揀（行程食物唔啱口味可以轉）</b>';
  a.forEach(function(x){o+='<a target="_blank" href="'+gm(x.n)+'">'+(x.rec?'★ ':x.star?'⭐ ':'')+esc(x.n)+' <span class="dim">'+Math.round(x.m/10)*10+'m</span></a>'});
+ var tb=TABE.filter(function(t){return hav(s.lat,s.lng,t.c[0],t.c[1])<3000});
+ if(tb.length){o+='<b style="margin-top:8px">🏆 食べログ高分／人氣店（按區）</b>';tb.forEach(function(t){o+='<a target="_blank" href="'+gm(t.n.split(/[（(]/)[0]+' '+(t.n.indexOf('伊香保')>=0?'伊香保':''))+'">'+esc(t.n)+(t.s?' <span class="dim">'+(/^\d/.test(t.s)?'食べログ ':'')+esc(t.s)+'</span>':'')+'</a>'})}
  return o+'</div>'}
 function toggleAlt(k){var e=$('#al-'+k);e.hidden=!e.hidden}
 function toggleNear(k){var e=$('#nr-'+k);e.hidden=!e.hidden}
