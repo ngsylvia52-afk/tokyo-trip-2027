@@ -903,7 +903,7 @@ var PEX={"top50-06":"https://commons.wikimedia.org/wiki/Special:FilePath/Tokyu_K
 function pph(p){return PEX[p.seedKey]||EXTRA[PXK[p.seedKey]]||ph(p.seedKey)}
 var recLayer=null;
 function toggleRecs(on){if(recLayer){map.removeLayer(recLayer);recLayer=null}if(!on)return;recLayer=L.layerGroup().addTo(map);
- RECS.filter(function(r){return curRecAll||r.d===curDay}).forEach(function(r){var ic=L.divIcon({className:'',html:'<div class="rstar">★</div>',iconSize:[26,26],iconAnchor:[13,13]});
+ RECS.filter(function(r){return curRecAll?recOK(r):r.d===curDay}).forEach(function(r){var ic=L.divIcon({className:'',html:'<div class="rstar">★</div>',iconSize:[26,26],iconAnchor:[13,13]});
   L.marker([r.lat,r.lng],{icon:ic}).bindTooltip(r.n).bindPopup(rimg(r)+'<b>★ '+r.n+'</b><br>'+r.x+'<br><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a>').addTo(recLayer)})}
 var curRecAll=false;
 function toggleNearMap(on){
@@ -922,7 +922,7 @@ function renderMap(){
  [['all','全部'],['food','🍜 食'],['buy','🛍 買'],['play','🎡 玩'],['hotel','🏨 住']].forEach(function(t){h+='<button class="chip'+(F.t===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'});
  h+='<button class="chip'+(F.star?' on':'')+'" id="fs">⭐ 截圖／收藏</button></div><select id="fa"><option value="">全部地區</option>';
  areas().forEach(function(a){h+='<option value="'+esc(a[0])+'"'+(F.area===a[0]?' selected':'')+'>'+esc(a[0])+' ('+a[1]+')</option>'});
- h+='</select><div class="dim sm" id="cnt"></div></div><div class="legend"><span><i style="background:#e8803d"></i>食</span><span><i style="background:#d9488a"></i>買</span><span><i style="background:#2f8f5b"></i>玩</span><span><i style="background:#6b6b6b"></i>住</span><span><i class="gold"></i>⭐ 收藏</span><label><input type="checkbox" id="rchk" checked> <span style="color:#7c3aed">★ Claude 推薦</span></label><a href="#" id="clr">清除篩選</a></div><div id="amap" class="map tall"></div><div class="dim sm c">㩒地圖點／下面卡片睇詳情，可以直接開 Google Maps 導航</div><details open class="recbox"><summary>★ Claude 上網搵嘅推薦（'+RECS.length+' 個，紫色星）</summary>'+RECS.map(function(r){return '<div class="rc">'+rimg(r)+'<b>★ '+esc(r.n)+'</b> <span class="dim sm">Day '+(r.d+1)+'</span><div class="sm">'+esc(r.x)+'</div><div class="sm"><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a></div></div>'}).join('')+'<div class="dim sm">資料來自網上搜尋，營業時間／價錢／訂位未核實，出發前再查。</div></details><div id="plist"></div>';
+ h+='</select><div class="dim sm" id="cnt"></div></div><div class="legend"><span><i style="background:#e8803d"></i>食</span><span><i style="background:#d9488a"></i>買</span><span><i style="background:#2f8f5b"></i>玩</span><span><i style="background:#6b6b6b"></i>住</span><span><i class="gold"></i>⭐ 收藏</span><label><input type="checkbox" id="rchk" checked> <span style="color:#7c3aed">★ Claude 推薦</span></label><a href="#" id="clr">清除篩選</a></div><div id="amap" class="map tall"></div><div class="dim sm c">㩒地圖點／下面卡片睇詳情，可以直接開 Google Maps 導航</div><details open class="recbox"><summary id="recsum"></summary><div id="reclist"></div></details><div id="plist"></div>';
  el.innerHTML=h;
  mkBase('amap');map.setView([35.68,139.76],12);syncOv();
  curRecAll=true;recLayer=null;toggleRecs(true);$('#rchk').onchange=function(){toggleRecs(this.checked)};
@@ -933,6 +933,20 @@ function renderMap(){
  document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){F.t=this.dataset.t;document.querySelectorAll('[data-t]').forEach(function(x){x.classList.toggle('on',x===b)});updMap(true)}});
  map.on('zoomend',lbl);updMap(true);
 }
+
+function recOK(r){
+ if(F.t==='hotel'||F.star)return false;
+ if(F.t==='food'&&r.t!=='food')return false;
+ if(F.t==='buy'&&r.t!=='shop')return false;
+ if(F.t==='play'&&r.t!=='spot'&&r.t!=='play')return false;
+ if(F.area){var a=D.places.filter(function(p){return p.area===F.area&&p.lat!=null});
+  if(a.length){var la=0,lo=0;a.forEach(function(p){la+=p.lat;lo+=p.lng});la/=a.length;lo/=a.length;if(hav(la,lo,r.lat,r.lng)>2500)return false}}
+ var q=F.q.toLowerCase();if(q&&(r.n+' '+r.x).toLowerCase().indexOf(q)<0)return false;return true}
+function recListUpd(){
+ var a=RECS.filter(recOK);
+ $('#recsum').textContent='★ Claude 上網搵嘅推薦（'+a.length+' / '+RECS.length+' 個，跟住上面篩選）';
+ $('#reclist').innerHTML=a.map(function(r){return '<div class="rc">'+rimg(r)+'<b>★ '+esc(r.n)+'</b> <span class="dim sm">Day '+(r.d+1)+'</span><div class="sm">'+esc(r.x)+'</div><div class="sm"><a target="_blank" href="'+gm(r.n)+'">Google Maps</a> · <a target="_blank" href="'+gdir(r.lat,r.lng)+'">導航</a></div></div>'}).join('')+(a.length?'':'<div class="dim sm">呢個篩選冇推薦。</div>')+'<div class="dim sm">資料來自網上搜尋，營業時間／價錢／訂位未核實，出發前再查。</div>';
+ if(recLayer&&$('#rchk')&&$('#rchk').checked)toggleRecs(true)}
 function filt(){var q=F.q.toLowerCase();return D.places.filter(function(p){
  if(F.t!=='all'&&p.type!==F.t)return false;if(F.star&&!p.star)return false;if(F.area&&p.area!==F.area)return false;
  if(q&&(p.name+' '+(p.area||'')+' '+(p.note||'')+' '+(p.tags||'')).toLowerCase().indexOf(q)<0)return false;return true})}
@@ -946,7 +960,7 @@ function updMap(fit){
   m.bindTooltip(p.name.split(/[（(]/)[0],{permanent:true,direction:'right',className:'lbl',offset:[6,0]});
   m.bindPopup(function(){var pp=pph(p);var o=(pp?'<img class="rimg" src="'+pp+'">':'')+'<b>'+(p.star?'⭐ ':'')+esc(p.name)+'</b><br>'+t[0]+' '+esc(p.area||'')+(p.priceNote?' · '+esc(p.priceNote):'')+'<br><span class="sm">'+esc((p.note||'').slice(0,110))+'</span><br><a target="_blank" href="'+gm(p.name)+'">Google Maps</a> · 加入 <select id="pd">'+D.days.map(function(d,i){return '<option value="'+i+'">'+d.dayLabel+'</option>'}).join('')+'</select> <button onclick="addTo(\''+p.seedKey+'\',+document.getElementById(\'pd\').value)">加入</button>';return o});
   mm.push(m);PMK[p.seedKey]=m;pts.push([p.lat,p.lng])});
- lbl();
+ lbl();recListUpd();
  if(fit&&pts.length)map.fitBounds(pts,{padding:[25,25],maxZoom:16});syncOv();
  var nc=L0.filter(function(p){return p.lat==null}).length;
  $('#cnt').textContent=L0.length+' 個結果，地圖有 '+pts.length+' 個'+(nc?'，'+nc+' 個冇座標（只喺清單）':'');
